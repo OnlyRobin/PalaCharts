@@ -19,7 +19,7 @@ async def async_setup_entry(hass, entry):
     await panel_custom.async_register_panel(
         hass, frontend_url_path=PANEL, webcomponent_name="palacharts-studio-panel",
         sidebar_title="PalaCharts", sidebar_icon="mdi:chart-line",
-        module_url=f"{URL}/studio-panel.js?v=0.1.0",
+        module_url=f"{URL}/studio-panel.js?v=0.1.0-rc.14",
         require_admin=True, config_panel_domain=DOMAIN,
     )
     return True

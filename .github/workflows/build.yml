@@ -19,11 +19,14 @@ jobs:
       - run: npm run check
       - run: node scripts/verify-release.mjs
       - run: npm run build
+      - run: python -m pip install --disable-pip-version-check Pillow==12.1.1
+      - run: python scripts/build-studio-brand.py
       - run: |
           python -m compileall -q custom_components/palacharts
           cp palacharts-card.js custom_components/palacharts/www/
           cp THIRD_PARTY_NOTICES.txt LICENSE custom_components/palacharts/
           zip -r palacharts-studio.zip custom_components/palacharts -x '*/__pycache__/*'
+          python scripts/build-studio-brand.py --check-archive palacharts-studio.zip
       - uses: actions/upload-artifact@v4
         with:
           name: palacharts-card
@@ -82,10 +85,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Limit default-branch snapshot to RC.13
+      - name: Limit default-branch snapshot to RC.14
         id: preview
         run: |
-          echo "enabled=$(node -p "require('./package.json').version === '0.1.0-rc.13'")" >> "$GITHUB_OUTPUT"
+          echo "enabled=$(node -p "require('./package.json').version === '0.1.0-rc.14'")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.preview.outputs.enabled == 'true'
         with:
@@ -102,7 +105,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release view v0.1.0-rc.13 --json isPrerelease --jq '.isPrerelease' | grep -qx true
+          gh release view v0.1.0-rc.14 --json isPrerelease --jq '.isPrerelease' | grep -qx true
           test -s preview-artifact/palacharts-card.js
           cp preview-artifact/palacharts-card.js preview-artifact/THIRD_PARTY_NOTICES.txt marketplace-main/
           cp hacs.json marketplace-main/hacs.json
@@ -113,5 +116,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json brand/icon.png
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish RC.13 test snapshot for Marketplace (not stable)"
+          git commit -m "Publish RC.14 test snapshot for Marketplace (not stable)"
           git push origin HEAD:main
