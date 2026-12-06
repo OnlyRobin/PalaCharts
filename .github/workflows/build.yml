@@ -67,3 +67,43 @@ jobs:
             --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "PalaCharts Card $TAG (development preview)" \
             --notes "Experimental development preview. CI build and unit tests passed; live Home Assistant and HACS installation are not yet verified. No ApexCharts.js dependency. Keep existing cards until migration is tested."
+
+  marketplace-test-snapshot:
+    needs: [build, prerelease]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/rc'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Limit default-branch snapshot to RC.3
+        id: preview
+        run: |
+          echo "enabled=$(node -p "require('./package.json').version === '0.1.0-rc.3'")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.preview.outputs.enabled == 'true'
+        with:
+          ref: main
+          path: marketplace-main
+      - uses: actions/download-artifact@v4
+        if: steps.preview.outputs.enabled == 'true'
+        with:
+          name: palacharts-card
+          path: preview-artifact
+      - name: Copy verified test build to default branch for Marketplace discovery
+        if: steps.preview.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view v0.1.0-rc.3 --json isPrerelease --jq '.isPrerelease' | grep -qx true
+          test -s preview-artifact/palacharts-card.js
+          cp preview-artifact/palacharts-card.js preview-artifact/THIRD_PARTY_NOTICES.txt marketplace-main/
+          cp hacs.json marketplace-main/hacs.json
+          cd marketplace-main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish RC.3 test snapshot for Marketplace (not stable)"
+          git push origin HEAD:main
