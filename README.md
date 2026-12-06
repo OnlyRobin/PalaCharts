@@ -133,3 +133,5 @@ series:
 ```
 
 No stable release. Live Home Assistant editor validation remains necessary.
+
+Threshold mapping splits the unbounded intervals into identical-color finite intervals to avoid the ECharts 6.1.0 piecewise gradient crash (upstream #21174); the configured numeric color boundaries are unchanged.

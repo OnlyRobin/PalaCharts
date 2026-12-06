@@ -10,7 +10,11 @@ export function thresholdColor(s,v,base){
 }
 export function thresholdMap(s,index,base){
  const ts=thresholds(s);if(!ts.length)return null;
- return {type:'piecewise',show:false,dimension:1,seriesIndex:index,pieces:[{lt:ts[0].value,color:base},...ts.map((t,i)=>({gte:t.value,...(i+1<ts.length?{lt:ts[i+1].value}:{}),color:t.color}))],outOfRange:{color:base}};
+ // ECharts 6.1.0 crashes when all pieces are unbounded edge intervals (#21174).
+ // Split both outer intervals into identical-color finite pieces, retaining exact threshold semantics.
+ const first=ts[0].value,last=ts.at(-1),lower=first-Math.max(1,Math.abs(first)*.01),upper=last.value+Math.max(1,Math.abs(last.value)*.01);
+ const pieces=[{lt:lower,color:base},{gte:lower,lt:first,color:base},...ts.map((t,i)=>({gte:t.value,lt:i+1<ts.length?ts[i+1].value:upper,color:t.color})),{gte:upper,color:last.color}];
+ return {type:'piecewise',show:false,dimension:1,seriesIndex:index,pieces,outOfRange:{color:base}};
 }
 export function annotationOptions(s){
  const data=(Array.isArray(s.annotations)?s.annotations:[]).filter(a=>Number.isFinite(a?.value)).map(a=>({name:String(a.label??a.value).slice(0,100),yAxis:a.value,lineStyle:{color:validColor(a.color)?a.color:'#e8a34c',type:['solid','dotted','dashed'].includes(a.style)?a.style:'dashed',width:1.5},label:{show:true,position:'insideEndTop',formatter:p=>String(p.name??'').replace(/[{}|\r\n]/g,' ')}}));
