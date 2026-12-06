@@ -1,4 +1,4 @@
-# PalaCharts Card — 0.1.0-rc.8 development preview
+# PalaCharts Card — 0.1.0-rc.9 development preview
 
 An independent Home Assistant Lovelace card using Apache ECharts 6.1.0. No ApexCharts runtime, no CDN. The project is MIT licensed; ECharts and its dependencies retain their respective licenses. Inspired by RomRider's apexcharts-card configuration interface, but this preview uses newly written card code and is not an official fork. See https://github.com/RomRider/apexcharts-card and https://github.com/apache/echarts.
 
@@ -135,3 +135,6 @@ series:
 No stable release. Live Home Assistant editor validation remains necessary.
 
 Threshold mapping splits the unbounded intervals into identical-color finite intervals to avoid the ECharts 6.1.0 piecewise gradient crash (upstream #21174); the configured numeric color boundaries are unchanged.
+
+## RC.9 — Easy Studio
+Simple and Advanced editor modes (editor-only; switching does not change YAML). Studio groups axes, saved styles, thresholds and reference lines by series. Axis side selector, min/max validation, quick period buttons, visual style shortcuts that preserve sensors, reference-line shortcuts initialized with the current sensor value (or zero when unavailable), label alignment and visibility. Labels at explicit axis bounds point inward; out-of-range references are reported and not drawn. Axis titles reserve space. Axis and series appearance edits reuse history. Presets remain local per user/browser. No stable release; live HA visual validation remains necessary.

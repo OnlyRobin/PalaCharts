@@ -1,5 +1,5 @@
 {
-  "name": "palacharts-card", "version": "0.1.0-rc.8", "private": true, "type": "module", "license": "MIT",
+  "name": "palacharts-card", "version": "0.1.0-rc.9", "private": true, "type": "module", "license": "MIT",
   "scripts": {"test": "node --test", "build": "node scripts/build.mjs", "check": "node --check src/card.js && node --check src/core.js && node --check src/data.js && node --check src/editor.js && node --check src/presentation.js && node --check src/chart-style.js && node --check src/shared-tooltip.js && node --check src/appearance.js && node --check src/studio.js && npm test"},
   "dependencies": {"echarts": "6.1.0"}, "devDependencies": {"esbuild": "0.25.5"}
 }
