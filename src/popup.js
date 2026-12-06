@@ -15,7 +15,7 @@ export function zoomWindow(z,action){
 }
 export function nowLine(mark,c,start,end,now,theme,nl){
  if(c.now?.show!==true||now<start||now>end)return mark;
- const line={xAxis:now,name:String(c.now.label??(nl?'Nu':'Now')).slice(0,80),lineStyle:{color:c.now.color??theme.accent,type:'dashed',width:1.5},label:{show:true,position:'insideEndBottom',color:theme.fg,backgroundColor:theme.bg,textBorderWidth:0,padding:[3,5],fontSize:11,formatter:p=>String(p.name??'').replace(/[{}|\r\n]/g,' ')}};
+ const line={xAxis:now,name:String(c.now.label??(nl?'Nu':'Now')).slice(0,80),lineStyle:{color:c.now.color??theme.accent,type:'dashed',width:1.5},label:{show:true,position:'insideEndBottom',rotate:0,color:theme.fg,backgroundColor:theme.bg,textBorderWidth:0,padding:[3,5],fontSize:11,formatter:p=>String(p.name??'').replace(/[{}|\r\n]/g,' ')}};
  return {...(mark??{silent:true,symbol:['none','none'],animation:false}),data:[...(mark?.data??[]),line]};
 }
 export function extremaOptions(s,data,color,theme,locale){

@@ -7,3 +7,5 @@ test('current legend values preserve zero',()=>{const h={states:{'sensor.t':{sta
 test('grouped history extends to now without future buckets',()=>{const p=preparePoints([[0,2],[1000,4]],{group_by:{func:'avg',duration:'1s',fill:'last'},extend_to:'now'},0,10000,2500);assert.deepEqual(p,[[0,2],[1000,4],[2000,4],[2500,4]]);});
 
 test('series show overrides preserve inherited extrema and legend settings',()=>{const c=config({all_series_config:{show:{extremas:true,legend_value:true}},series:[{entity:'sensor.t',show:{legend_value:false}}]});assert.equal(c.series[0].show.extremas,true);assert.equal(c.series[0].show.legend_value,false);});
+
+test('now marker uses horizontal label',()=>{const m=nowLine(undefined,{now:{show:true}},0,100,50,{},true);assert.equal(m.data[0].label.rotate,0);});

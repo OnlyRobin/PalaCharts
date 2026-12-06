@@ -157,3 +157,6 @@ tap_action:
         series:
           - entity: sensor.temperature
 ```
+
+## RC.11 — responsive popup width
+Popup mode stretches to the available parent width; canvas resizing is coalesced per animation frame and uses the measured plot dimensions. Hidden or zero-size charts wait until a measurable size exists. The Now label is horizontal. Browser Mod controls the outer container; remove fixed `.content` widths (such as `50em`) and use its `wide` style. For Browser Mod versions supporting `popup_styles`, the `card` style can set `.content { width: 100% !important; max-width: none !important; }` if needed. No global dialog styles or forced viewport widths are applied by the card itself. Actual Browser Mod layout still requires live testing.
