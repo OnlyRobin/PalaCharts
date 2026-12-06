@@ -16,7 +16,7 @@ export function lookupMode(s,type){
   if(s.statistics||s.attribute_points)return {mode:'exact'};
   return {mode:'state'};
 }
-export function sharedTooltip(params,series,selected,locale,timeZone,hours12){
+export function sharedTooltip(params,series,selected,locale,timeZone,hours12,colored=false){
   const first=(Array.isArray(params)?params:[params])[0];if(!first)return '';
   const t=Number(first.axisValue??first.value?.[0]);if(!Number.isFinite(t))return '';
   const rows=[localDate(t,locale,timeZone,hours12)],nl=locale?.startsWith('nl');
@@ -25,7 +25,9 @@ export function sharedTooltip(params,series,selected,locale,timeZone,hours12){
     const p=pointAt(s.points,t,s.mode,s.limit);
     const value=p?formatValue(p.value,s,locale)+(s.unit?' '+safe(s.unit):''):'—';
     const stamp=p&&p.time!==t?(s.mode==='state'?(nl?' · laatste meting ':' · last sample '):(nl?' · tijdvak ':' · interval '))+localDate(p.time,locale,timeZone,hours12):'';
-    rows.push(safe(s.name)+'  '+value+stamp);
+    const i=series.indexOf(s);rows.push((colored?'{dot'+i+'|●}  ':'')+safe(s.name)+'  '+(colored?'{value'+i+'|'+value+'}':value)+stamp);
   }
   return rows.join('\n');
 }
+
+export function tooltipRich(series){const styles={};for(const [i,s] of series.entries()){const color=typeof s.color==='string'&&/^#[0-9a-f]{3,8}$/i.test(s.color)?s.color:'#5794ef';styles['dot'+i]={color,fontSize:12};styles['value'+i]={color,fontWeight:'bold'};}return styles;}

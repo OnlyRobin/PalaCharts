@@ -6,7 +6,7 @@ function request(hass,query){
   let map=pending.get(identity);if(!map){map=new Map();pending.set(identity,map);}
   const key=JSON.stringify(query);if(map.has(key))return map.get(key);
   let timer;
-  const promise=Promise.race([Promise.resolve().then(()=>hass.callWS(query)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Home Assistant history request timed out')),20000);})]).finally(()=>{clearTimeout(timer);if(map.get(key)===promise)map.delete(key);});
+  const promise=Promise.race([Promise.resolve().then(()=>hass.callWS(query)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Home Assistant history request timed out')),45000);})]).finally(()=>{clearTimeout(timer);if(map.get(key)===promise)map.delete(key);});
   if(map.size<100)map.set(key,promise);
   return promise;
 }

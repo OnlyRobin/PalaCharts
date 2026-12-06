@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PalaCharts Studio",
+        "description": "Voeg centraal grafiekbeheer toe aan de zijbalk. Bestaande dashboards worden niet automatisch gewijzigd."
+      }
+    },
+    "abort": {
+      "already_configured": "PalaCharts Studio is al ingesteld."
+    }
+  }
+}

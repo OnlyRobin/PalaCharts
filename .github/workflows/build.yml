@@ -19,12 +19,18 @@ jobs:
       - run: npm run check
       - run: node scripts/verify-release.mjs
       - run: npm run build
+      - run: |
+          python -m compileall -q custom_components/palacharts
+          cp palacharts-card.js custom_components/palacharts/www/
+          cp THIRD_PARTY_NOTICES.txt LICENSE custom_components/palacharts/
+          zip -r palacharts-studio.zip custom_components/palacharts -x '*/__pycache__/*'
       - uses: actions/upload-artifact@v4
         with:
           name: palacharts-card
           path: |
             palacharts-card.js
             THIRD_PARTY_NOTICES.txt
+            palacharts-studio.zip
           if-no-files-found: error
   prerelease:
     needs: build
@@ -63,7 +69,7 @@ jobs:
           fi
           test -s release/palacharts-card.js
           test -s release/THIRD_PARTY_NOTICES.txt
-          gh release create "$TAG" release/palacharts-card.js release/THIRD_PARTY_NOTICES.txt \
+          gh release create "$TAG" release/palacharts-card.js release/THIRD_PARTY_NOTICES.txt release/palacharts-studio.zip \
             --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "PalaCharts Card $TAG (development preview)" \
             --notes "Experimental development preview. CI build and unit tests passed; live Home Assistant and HACS installation are not yet verified. No ApexCharts.js dependency. Keep existing cards until migration is tested."
@@ -76,10 +82,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Limit default-branch snapshot to RC.12
+      - name: Limit default-branch snapshot to RC.13
         id: preview
         run: |
-          echo "enabled=$(node -p "require('./package.json').version === '0.1.0-rc.12'")" >> "$GITHUB_OUTPUT"
+          echo "enabled=$(node -p "require('./package.json').version === '0.1.0-rc.13'")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.preview.outputs.enabled == 'true'
         with:
@@ -96,7 +102,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release view v0.1.0-rc.12 --json isPrerelease --jq '.isPrerelease' | grep -qx true
+          gh release view v0.1.0-rc.13 --json isPrerelease --jq '.isPrerelease' | grep -qx true
           test -s preview-artifact/palacharts-card.js
           cp preview-artifact/palacharts-card.js preview-artifact/THIRD_PARTY_NOTICES.txt marketplace-main/
           cp hacs.json marketplace-main/hacs.json
@@ -107,5 +113,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json brand/icon.png
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish RC.12 test snapshot for Marketplace (not stable)"
+          git commit -m "Publish RC.13 test snapshot for Marketplace (not stable)"
           git push origin HEAD:main

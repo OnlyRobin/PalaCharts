@@ -28,8 +28,8 @@ export function annotationOptions(s,axis={},theme={}){
    const bottom=Number.isFinite(axis.min)&&a.value===axis.min;
    const top=Number.isFinite(axis.max)&&a.value===axis.max;
    const side=a.label_position==='left'?'Start':a.label_position==='center'?'Middle':'End';
-   const vertical=top?'Bottom':bottom?'Top':a.label_side==='above'?'Top':'Bottom';
-   return {name:String(a.label??a.value).slice(0,100),yAxis:a.value,lineStyle:{color,type:['solid','dotted','dashed'].includes(a.style)?a.style:'dashed',width:1.5},label:{show:a.show_label!==false,position:'inside'+side+vertical,distance:5,color:theme.fg??'#ffffff',backgroundColor:theme.bg??'#222222',padding:[3,6],borderRadius:4,fontSize:11,textBorderWidth:0,overflow:'truncate',width:Math.max(30,Math.min(150,(theme.width??400)*.35)),formatter:p=>String(p.name??'').replace(/[{}|\r\n]/g,' ')}};
+   const vertical=top?'Bottom':bottom?'Top':['above','top'].includes(a.label_side)?'Top':'Bottom';
+   return {name:String(a.label??a.value).slice(0,100),yAxis:a.value,lineStyle:{color,type:['solid','dotted','dashed'].includes(a.style)?a.style:'dashed',width:1.5},label:{show:a.show_label!==false,position:'inside'+side+vertical,distance:5,color,backgroundColor:theme.bg??'#222222',padding:[3,6],borderRadius:4,fontSize:11,textBorderWidth:0,overflow:'truncate',width:Math.max(30,Math.min(String(a.label??a.value).length*6.5+8,150,(theme.width??400)*.35)),formatter:p=>String(p.name??'').replace(/[{}|\r\n]/g,' ')}};
  });
  return data.length?{silent:true,symbol:['none','none'],animation:false,data}:undefined;
 }
