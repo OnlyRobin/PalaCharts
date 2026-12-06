@@ -1,4 +1,4 @@
-# PalaCharts Card — 0.1.0 development preview
+# PalaCharts Card — 0.1.0-rc.1 development preview
 
 An independent Home Assistant Lovelace card using Apache ECharts 6.1.0. No ApexCharts runtime, no CDN. The project is MIT licensed; ECharts and its dependencies retain their respective licenses. Inspired by RomRider's apexcharts-card configuration interface, but this preview uses newly written card code and is not an official fork. See https://github.com/RomRider/apexcharts-card and https://github.com/apache/echarts.
 
@@ -45,3 +45,5 @@ Not yet implemented: full apex_config translation, configuration templates, brus
 ## Release policy
 
 Development takes place on rc. Only publish prereleases after successful tests and builds. Stable releases require explicit owner approval. Do not add ApexCharts.js or dependencies with OEM redistribution restrictions.
+
+RC builds are published automatically from the rc branch when the package version is an unused `X.Y.Z-rc.N` version and CI passes. HACS custom repository installation is still experimental; until the default branch contains HACS metadata, use the manual installation instructions above. Never overwrite an existing RC tag. Bump both package.json and src/core.js for each new RC.

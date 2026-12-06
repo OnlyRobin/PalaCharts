@@ -1,5 +1,10 @@
-name: Test and build
-on: [push, pull_request, workflow_dispatch]
+name: Test, build and RC
+on:
+  push:
+    branches: [rc, main]
+  pull_request:
+    branches: [rc, main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -12,6 +17,7 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npm run check
+      - run: node scripts/verify-release.mjs
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
@@ -19,3 +25,45 @@ jobs:
           path: |
             palacharts-card.js
             THIRD_PARTY_NOTICES.txt
+          if-no-files-found: error
+  prerelease:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/rc'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: palacharts-rc-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: palacharts-card
+          path: release
+      - name: Publish new RC only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$ ]]; then
+            echo "Not an RC version; no release."
+            exit 0
+          fi
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists; never overwrite it."
+            exit 0
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "Tag already exists; refusing to reuse it."
+            exit 1
+          fi
+          test -s release/palacharts-card.js
+          test -s release/THIRD_PARTY_NOTICES.txt
+          gh release create "$TAG" release/palacharts-card.js release/THIRD_PARTY_NOTICES.txt \
+            --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "PalaCharts Card $TAG (development preview)" \
+            --notes "Experimental development preview. CI build and unit tests passed; live Home Assistant and HACS installation are not yet verified. No ApexCharts.js dependency. Keep existing cards until migration is tested."

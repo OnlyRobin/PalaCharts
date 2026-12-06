@@ -1,4 +1,4 @@
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.0-rc.1';
 const units={ms:1,s:1000,m:60000,h:3600000,d:86400000,w:604800000};
 export function duration(v){if(typeof v==='number'&&Number.isFinite(v))return v;const s=String(v).trim(); const parts=[...s.matchAll(/([+-]?\d+(?:\.\d+)?)\s*(ms|s|m|h|d|w)/g)]; if(!parts.length||parts.map(p=>p[0]).join('').replace(/\s/g,'')!==s.replace(/\s/g,''))throw Error('Invalid duration: '+v);return parts.reduce((n,p)=>n+Number(p[1])*units[p[2]],0);}
 export function number(v){return v===null||v===undefined||String(v).trim()===''||!Number.isFinite(Number(v))?null:Number(v);}
