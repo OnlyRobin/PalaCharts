@@ -1,5 +1,7 @@
 # PalaCharts Card
 
+<img src="brand/icon.png" alt="PalaCharts icon" width="96">
+
 Independent open-source dashboard charts for Home Assistant, powered by Apache ECharts. MIT license; runtime dependencies retain their own licenses. **Experimental pre-release only.** No stable version has been published.
 
 <!-- ha-marketplace:exclude-start -->
@@ -9,7 +11,7 @@ Independent open-source dashboard charts for Home Assistant, powered by Apache E
 
 ## Test installation
 
-Add `OnlyRobin/PalaCharts` as a custom Dashboard repository in Marketplace or HACS. Select a published RC if available. The default branch also contains the verified RC.3 test bundle for discovery and fallback, not a stable version. If installation fails, see the manual installation instructions on the [development branch](https://github.com/OnlyRobin/PalaCharts/tree/rc).
+Add `OnlyRobin/PalaCharts` as a custom Dashboard repository in Marketplace or HACS. Select a published RC if available. The default branch also contains the verified RC.4 test bundle for discovery and fallback, not a stable version. If installation fails, see the manual installation instructions on the [development branch](https://github.com/OnlyRobin/PalaCharts/tree/rc).
 <!-- ha-marketplace:exclude-end -->
 
 ## Example configuration
@@ -27,7 +29,7 @@ series:
     curve: smooth
 ```
 
-RC.3 includes an initial Dutch/English visual editor. Existing ApexCharts cards can remain installed. Test PalaCharts on a separate dashboard before migrating. Full configuration compatibility and live Home Assistant validation are still in development.
+RC.4 includes the Dutch/English visual editor, PalaCharts branding, theme-aware tooltips, localized sensor values and improved zoom/legend layout. Existing ApexCharts cards can remain installed. Test PalaCharts on a separate dashboard before migrating. Full configuration compatibility and live Home Assistant validation are still in development.
 
 - [Published test versions](https://github.com/OnlyRobin/PalaCharts/releases)
 - [Development source and configuration](https://github.com/OnlyRobin/PalaCharts/tree/rc)
