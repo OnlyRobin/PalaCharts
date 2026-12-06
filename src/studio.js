@@ -1,3 +1,4 @@
+import {number} from './core.js';
 // Declarative Studio features. No arbitrary code or remote data.
 const validColor=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
 export function thresholds(s){
@@ -15,6 +16,10 @@ export function thresholdMap(s,index,base){
  const first=ts[0].value,last=ts.at(-1),lower=first-Math.max(1,Math.abs(first)*.01),upper=last.value+Math.max(1,Math.abs(last.value)*.01);
  const pieces=[{lt:lower,color:base},{gte:lower,lt:first,color:base},...ts.map((t,i)=>({gte:t.value,lt:i+1<ts.length?ts[i+1].value:upper,color:t.color})),{gte:upper,color:last.color}];
  return {type:'piecewise',show:false,dimension:1,seriesIndex:index,pieces,outOfRange:{color:base}};
+}
+export function resolveAnnotations(s,hass){
+ const states=hass?.states??{};
+ return {...s,annotations:(Array.isArray(s.annotations)?s.annotations:[]).map(a=>({...a,value:a.entity?number(states[a.entity]?.state):a.value,label:a.label_entity?(states[a.label_entity]?.state??a.label):a.label,color:a.color_entity?(states[a.color_entity]?.state??a.color):a.color}))};
 }
 export function annotationOptions(s,axis={},theme={}){
  const rules=(Array.isArray(s.annotations)?s.annotations:[]).filter(a=>Number.isFinite(a?.value));
@@ -57,7 +62,7 @@ export function removeAxis(c,i){return canRemoveAxis(c,i)?axesFor(c).filter((_,j
 export function dataSignature(c){
  // Only card appearance and header are ignored. Everything affecting data remains part of the key.
  const {appearance,header,yaxis,series,all_series_config,...rest}=c;
- const keys=['entity','attribute','attribute_points','statistics','group_by','offset','time_delta','fill_raw','invert','extend_to','data_generator','transform','type'];
+ const keys=['entity','attribute','attribute_points','statistics','group_by','offset','time_delta','fill_raw','invert','extend_to','data_generator','transform','value_map','type'];
  return JSON.stringify([rest,(series??[]).map(raw=>{const s={...all_series_config,...(typeof raw==='string'?{entity:raw}:raw)};return keys.map(k=>s[k]);})]);
 }
 export function presetKey(hass){const id=hass?.user?.id;return typeof id==='string'&&id?'palacharts:appearance:v1:'+id:null;}

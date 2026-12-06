@@ -1,4 +1,4 @@
-import {formatValue} from './core.js';
+import {formatValue,duration} from './core.js';
 export function toolbarEnabled(c){return !['pie','donut','radialBar'].includes(c.chart_type)&&c.zoom===true&&(c.toolbar?.show??(c.display_mode==='popup'))===true;}
 export function zoomWindow(z,action){
  const start=Number.isFinite(z?.start)?Math.max(0,Math.min(99,z.start)):0;
@@ -26,3 +26,6 @@ export function extremaOptions(s,data,color,theme,locale){
  return {silent:true,symbol:'circle',symbolSize:8,itemStyle:{color},label:{show:true,position:'inside',fontSize:11,color:theme.fg,backgroundColor:theme.bg,padding:[3,5],borderRadius:4,textBorderWidth:0,formatter:p=>p.name+' '+formatValue(p.value,s,locale)+(s.unit?' '+s.unit:'')},data:min[1]===max[1]?[entry(min,nl?'Min/max':'Min/max')]:[entry(min,'Min'),entry(max,'Max')]};
 }
 export function legendValue(name,display,hass,current,locale){const s=display.find(s=>s.name===name);if(!s||s.show?.legend_value!==true)return name;const v=current(s,hass);return name+' · '+formatValue(v,s,locale)+(v!==null&&s.unit?' '+s.unit:'');}
+
+export function initialZoom(c,start,end,now){if(!c.zoom||!c.zoom_initial_span||end<=start)return null;const span=Math.min(end-start,duration(c.zoom_initial_span));const right=Math.min(end,Math.max(start+span,now));return {start:(right-span-start)/(end-start)*100,end:(right-start)/(end-start)*100};}
+export function axisLabelText(v,axis,locale){const labels=axis.value_labels;if(labels&&Object.hasOwn(labels,String(v)))return String(labels[String(v)]);const n=Number.isInteger(axis.decimals)?Math.max(0,Math.min(6,axis.decimals)):6;try{return (axis.label_prefix??'')+new Intl.NumberFormat(locale,{maximumFractionDigits:n}).format(v);}catch{return String(v);}}
