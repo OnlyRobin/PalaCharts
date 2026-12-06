@@ -1,8 +1,9 @@
 import {formatValue} from './core.js';
+import {effectiveType} from './chart-style.js';
 export function chartLayout(c){
  const legend=c.show?.legend!==false,top=legend&&c._legacy?.legendPosition==='top',bottom=legend&&!top;
  const zoom=!!c.zoom;
- return {gridTop:top?40:12,gridBottom:zoom?(bottom?96:62):(bottom?45:20),sliderBottom:bottom?40:8,legendTop:top?0:undefined,legendBottom:bottom?0:undefined,legendVisible:legend};
+ return {gridTop:top?40:12,gridBottom:zoom?(bottom?84:52):(bottom?32:16),sliderBottom:bottom?32:6,legendTop:top?0:undefined,legendBottom:bottom?0:undefined,legendVisible:legend};
 }
 export function localDate(value,locale,timeZone,hours12){
  const date=new Date(value);if(!Number.isFinite(+date))return '';
@@ -21,5 +22,5 @@ export function useDataScale(c,axisIndex){
  if(c.stacked)return false;const axes=c.yaxis?.length?c.yaxis:[{}];const a=axes[axisIndex]??{};
  if(typeof a.min==='number'||typeof a.max==='number')return false;
  const series=c.series.filter(s=>s.show?.in_chart!==false&&Math.max(s.yaxis_id?axes.findIndex(x=>x.id===s.yaxis_id):0,0)===axisIndex);
- return series.length>0&&series.every(s=>(s.type??'line')!=='column');
+ return series.length>0&&series.every(s=>effectiveType(c,s)!=='column');
 }

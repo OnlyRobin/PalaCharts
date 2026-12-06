@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {gridOptions,plotHeight,effectiveType,pointSize,barPoints,gauges,pieSeries} from '../src/chart-style.js';
+const theme={fg:'#fff',grid:'#444',muted:'#aaa',accent:'#38f',bg:'#222'};
+test('Sections default automatic height',()=>assert.equal(gridOptions().rows,'auto'));
+test('zoom receives extra plot height',()=>assert.ok(plotHeight({zoom:true,series:[]})>plotHeight({series:[]})));
+test('scatter overrides incompatible series types',()=>{for(const type of ['line','area','column'])assert.equal(effectiveType({chart_type:'scatter'},{type}),'scatter');});
+test('scatter size smaller for dense data',()=>assert.ok(pointSize({},1000)<pointSize({},10)));
+test('dense bars average only when needed',()=>{const p=Array.from({length:120},(_,i)=>[i*1000,i%2?4:2]);const r=barPoints(p,{},0,120000,240);assert.equal(r.averaged,true);assert.ok(r.data.length<=20);assert.equal(r.data[0][1],3);assert.equal(barPoints(p,{bar_aggregation:'raw'},0,120000,240).data,p);assert.equal(barPoints(p,{group_by:{func:'sum'}},0,120000,240).data,p);});
+test('gauge displays value, unit, bounds and theme',()=>{const [g]=gauges([{name:'Temp',value:21.1,min:0,max:30,unit:'°C'}],theme,'nl-NL');assert.equal(g.detail.formatter(21.1),'21,1 °C');assert.equal(g.max,30);assert.equal(g.title.show,true);assert.equal(g.axisLine.lineStyle.color[0][1],theme.grid);});
+test('multiple gauges have distinct positions',()=>{const g=gauges([{value:1},{value:2},{value:3}],theme,'nl');assert.equal(new Set(g.map(v=>v.center.join())).size,3);});
+test('pie excludes non-positive values and single slice displays actual value',()=>{const p=pieSeries([{value:-2},{value:0},{value:21.1,unit:'°C'}],{chart_type:'pie'},theme,'nl-NL');assert.equal(p.data.length,1);assert.equal(p.label.formatter({value:21.1}),'21,1 °C');});
