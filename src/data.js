@@ -32,7 +32,7 @@ export async function fetchBatch(hass,series,start,end,now=Date.now()){
     while(queue.length){const {q,items}=queue.shift();const ids=[...new Set(items.map(i=>series[i].entity))].sort();
       try{
         const response=await request(hass,{...q,[q.type.startsWith('recorder/')?'statistic_ids':'entity_ids']:ids});
-        for(const i of items){try{const s=series[i],rows=response[s.entity];result[i]=finish(i,s.statistics?statPoints(rows,s):historyPoints(rows,s));}catch(e){fail(i,e);}}
+        for(const i of items){try{const s=series[i],rows=response[s.entity];if(!Array.isArray(rows))throw Error('No history returned for '+s.entity);result[i]=finish(i,s.statistics?statPoints(rows,s):historyPoints(rows,s));}catch(e){fail(i,e);}}
       }catch(e){for(const i of items)fail(i,e);}
     }
   }));

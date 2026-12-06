@@ -30,14 +30,14 @@ export function normalizeOptions(input){
   if(c.animation==null&&typeof a.chart?.animations?.enabled==='boolean')c.animation=a.chart.animations.enabled;
   if(c.zoom==null&&typeof a.chart?.zoom?.enabled==='boolean')c.zoom=a.chart.zoom.enabled;
   if(c.show.legend==null&&typeof a.legend?.show==='boolean')c.show.legend=a.legend.show;
-  c._legacy={legendPosition:['top','bottom','left','right'].includes(a.legend?.position)?a.legend.position:undefined,tooltip:a.tooltip?.enabled!==false,grid:a.grid?.show!==false,labels:a.xaxis?.labels?.show!==false,dataLabels:a.dataLabels?.enabled===true};
+  c._legacy={legendPosition:['top','bottom'].includes(a.legend?.position)?a.legend.position:undefined,tooltip:a.tooltip?.enabled!==false,grid:a.grid?.show!==false,labels:a.xaxis?.labels?.show!==false,dataLabels:a.dataLabels?.enabled===true};
   c.series=Array.isArray(input.series)?input.series.map((s,i)=>{const entry=typeof s==='string'?{entity:s}:{...s};const defaults=input.all_series_config??{};const stroke=a.stroke??{};const pick=v=>Array.isArray(v)?v[i]:v;
     return {...entry,color:entry.color??defaults.color??input.color_list?.[i%input.color_list?.length],stroke_width:entry.stroke_width??defaults.stroke_width??pick(stroke.width),curve:entry.curve??defaults.curve??pick(stroke.curve)}; }):input.series;
   return c;
 }
 export function warnings(c){
   const w=[];for(const k of ['config_templates','brush','echarts_options','layout'])if(c[k]!=null)w.push(k);
-  if(c.apex_config)for(const [k,v] of Object.entries(c.apex_config)){if(!supportedApex[k])w.push('apex_config.'+k);else for(const sub of Object.keys(v??{})){if(!supportedApex[k].has(sub))w.push('apex_config.'+k+'.'+sub);else if(k==='chart'&&sub==='toolbar')w.push('apex_config.chart.toolbar');else if(typeof v[sub]==='object'&&v[sub]!==null&&!Array.isArray(v[sub]))for(const nested of Object.keys(v[sub]))if(nested!=='enabled'&&nested!=='show')w.push('apex_config.'+k+'.'+sub+'.'+nested);}}
+  if(c.apex_config)for(const [k,v] of Object.entries(c.apex_config)){if(!supportedApex[k])w.push('apex_config.'+k);else for(const sub of Object.keys(v??{})){if(!supportedApex[k].has(sub))w.push('apex_config.'+k+'.'+sub);else if(k==='legend'&&sub==='position'&&!['top','bottom'].includes(v[sub]))w.push('apex_config.legend.position');else if(k==='chart'&&sub==='toolbar')w.push('apex_config.chart.toolbar');else if(typeof v[sub]==='object'&&v[sub]!==null&&!Array.isArray(v[sub]))for(const nested of Object.keys(v[sub]))if(nested!=='enabled'&&nested!=='show')w.push('apex_config.'+k+'.'+sub+'.'+nested);}}
   for(const s of c.series)for(const k of ['data_generator','transform','apex_config','header_actions','color_threshold'])if(s[k]!=null)w.push(s.entity+': '+k);
   return [...new Set(w)];
 }
