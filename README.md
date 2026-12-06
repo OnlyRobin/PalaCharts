@@ -1,2 +1,47 @@
-# PalaCharts
-Advanced open-source chart card for Home Assistant
+# PalaCharts Card — 0.1.0 development preview
+
+An independent Home Assistant Lovelace card using Apache ECharts 6.1.0. No ApexCharts runtime, no CDN. The project is MIT licensed; ECharts and its dependencies retain their respective licenses. Inspired by RomRider's apexcharts-card configuration interface, but this preview uses newly written card code and is not an official fork. See https://github.com/RomRider/apexcharts-card and https://github.com/apache/echarts.
+
+**Not a drop-in replacement yet.** The source is a development preview. It has not been tested against a live Home Assistant instance. Do not remove your existing cards yet. The code only reads Home Assistant history and current state. No configuration changes are sent to Home Assistant.
+
+## Build and install
+
+1. Use Node.js 22.
+2. Run `npm install`, `npm run check`, `npm run build`. Commit the generated package-lock.json after reviewing it, and use npm ci for subsequent reproducible builds. The GitHub Actions workflow also builds an artifact on push.
+3. Extract the Actions artifact and copy `palacharts-card.js` to `/config/www/palacharts-card.js` in Home Assistant. The JS contains license notices; retain the accompanying notices file as well.
+4. Add `/local/palacharts-card.js` as a JavaScript module in Dashboard Resources. Refresh the browser.
+5. Create a manual card with the YAML below. Adjust entity IDs.
+6. To distribute through HACS, first verify the build and license notices, then publish the JS and notices as GitHub release assets. Add the public repository as a custom Dashboard repository in HACS. HACS validation and installation are not yet tested.
+
+```yaml
+type: custom:palacharts-card
+header:
+  show: true
+  title: Temperature
+  show_states: true
+  colorize_states: true
+graph_span: 24h
+update_interval: 30s
+zoom: true
+series:
+  - entity: sensor.temperature
+    name: Temperature
+    type: area
+    color: '#4da3ff'
+    curve: smooth
+    group_by:
+      duration: 15m
+      func: avg
+```
+
+Use `15m` for durations (not `15min`). Supported duration suffixes: ms, s, m, h, d, w. Span alignment uses the browser's local timezone and fixed-duration intervals, which may differ from HA's timezone or DST boundaries.
+
+## Preview compatibility
+
+Implemented in source: line/area/column/mixed, scatter, pie/donut/basic 0–100 radial gauges, multiple numeric Y axes, live header, periodic raw history, numeric attributes, long-term statistics, aggregation (avg/min/max/first/last/sum/diff/delta/median), gap/zero/last fill for grouped data, span alignment and offsets, HA theme text colors, inside/slider zoom, resize and disposal. Aggregations are sample-based, not time-weighted; delta semantics and bucket boundaries may differ from the upstream card. Pie/gauge use current sensor values, not historical aggregation. Unsupported options are not guaranteed to be flagged exhaustively.
+
+Not yet implemented: full apex_config translation, configuration templates, brush, series offsets, future data generator, JavaScript transforms, color thresholds, full header actions, annotations, exact HA timezone/calendar aggregation, editor, persistent cache, consolidated requests, visual parity, stable legend/zoom across refresh, every original option and HACS verification. No arbitrary JavaScript from YAML is evaluated. Existing cards should be migrated individually and compared side by side.
+
+## Release policy
+
+Development takes place on rc. Only publish prereleases after successful tests and builds. Stable releases require explicit owner approval. Do not add ApexCharts.js or dependencies with OEM redistribution restrictions.

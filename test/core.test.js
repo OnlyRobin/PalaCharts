@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {duration,number,range,config,group,historyPoints,statPoints,fetchSeries,warnings} from '../src/core.js';
+test('durations and invalid strings',()=>{assert.equal(duration('1h 30m'),5400000);assert.equal(duration('-1d'),-86400000);assert.throws(()=>duration('1x'));});
+test('numeric values preserve missing states',()=>{assert.equal(number('0'),0);for(const v of ['unknown','unavailable','',null,undefined])assert.equal(number(v),null);});
+test('relative span and offset',()=>assert.deepEqual(range({graph_span:'1h',span:{offset:'-1h'}},7200000),[0,3600000]));
+test('series defaults and invalid configuration',()=>{assert.equal(config({series:[{entity:'sensor.x'}],all_series_config:{type:'area'}}).series[0].type,'area');assert.throws(()=>config({series:[]}));assert.throws(()=>config({series:['sensor.x'],update_interval:'0s'}));});
+test('groups, gaps, boundaries and zero',()=>{assert.deepEqual(group([[0,0],[10,4],[20,null],[2000,6]],{duration:'1s',func:'avg'},0,3000),[[0,2],[1000,null],[2000,6]]);});
+test('fill last does not invent an initial value',()=>assert.deepEqual(group([[1000,7]],{duration:'1s',func:'last',fill:'last'},0,3000),[[0,null],[1000,7],[2000,7]]));
+test('compact and full history',()=>{assert.deepEqual(historyPoints([{lu:1,s:'2'},{lu:2,s:'unknown'}],{}),[[1000,2],[2000,null]]);assert.deepEqual(historyPoints([{last_updated:'1970-01-01T00:00:01Z',attributes:{foo:3}}],{attribute:'foo'}),[[1000,3]]);});
+test('statistics numeric epoch milliseconds',()=>assert.deepEqual(statPoints([{start:1000,mean:3}],{statistics:{type:'mean'}}),[[1000,3]]));
+test('HA history request',async()=>{const hass={callWS:async q=>{assert.equal(q.type,'history/history_during_period');assert.deepEqual(q.entity_ids,['sensor.x']);return {'sensor.x':[{lu:1,s:'2'}]};}};assert.deepEqual(await fetchSeries(hass,{entity:'sensor.x'},0,2000),[[1000,2]]);});
+test('statistics request',async()=>{const hass={callWS:async q=>{assert.equal(q.type,'recorder/statistics_during_period');assert.deepEqual(q.types,['sum']);return {'sensor.x':[{start:1000,sum:4}]};}};assert.deepEqual(await fetchSeries(hass,{entity:'sensor.x',statistics:{type:'sum'}},0,2000),[[1000,4]]);});
+test('unsupported settings reported rather than executed',async()=>{assert.ok(warnings({apex_config:{},series:[{entity:'sensor.x',transform:'evil()'}]}).length===2);await assert.rejects(fetchSeries({}, {entity:'sensor.x',transform:'evil()'},0,1));});
