@@ -1,4 +1,4 @@
-export const VERSION = '0.1.0-rc.7';
+export const VERSION = '0.1.0-rc.8';
 const units={ms:1,millisecond:1,milliseconds:1,s:1000,sec:1000,second:1000,seconds:1000,m:60000,min:60000,minute:60000,minutes:60000,h:3600000,hr:3600000,hour:3600000,hours:3600000,d:86400000,day:86400000,days:86400000,w:604800000,week:604800000,weeks:604800000};
 export function duration(v){
   if(typeof v==='number'&&Number.isFinite(v))return v;
@@ -38,7 +38,7 @@ export function normalizeOptions(input){
 export function warnings(c){
   const w=[];for(const k of ['config_templates','brush','echarts_options','layout'])if(c[k]!=null)w.push(k);
   if(c.apex_config)for(const [k,v] of Object.entries(c.apex_config)){if(!supportedApex[k])w.push('apex_config.'+k);else for(const sub of Object.keys(v??{})){if(!supportedApex[k].has(sub))w.push('apex_config.'+k+'.'+sub);else if(k==='legend'&&sub==='position'&&!['top','bottom'].includes(v[sub]))w.push('apex_config.legend.position');else if(k==='chart'&&sub==='toolbar')w.push('apex_config.chart.toolbar');else if(typeof v[sub]==='object'&&v[sub]!==null&&!Array.isArray(v[sub]))for(const nested of Object.keys(v[sub]))if(nested!=='enabled'&&nested!=='show')w.push('apex_config.'+k+'.'+sub+'.'+nested);}}
-  for(const s of c.series)for(const k of ['data_generator','transform','apex_config','header_actions','color_threshold'])if(s[k]!=null)w.push(s.entity+': '+k);
+  for(const s of c.series)for(const k of ['data_generator','transform','apex_config','header_actions'])if(s[k]!=null)w.push(s.entity+': '+k);
   return [...new Set(w)];
 }
 export function requestRange(s,start,end){const offset=duration(s.offset??0);return [start+offset,end+offset];}

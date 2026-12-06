@@ -1,4 +1,4 @@
-# PalaCharts Card — 0.1.0-rc.7 development preview
+# PalaCharts Card — 0.1.0-rc.8 development preview
 
 An independent Home Assistant Lovelace card using Apache ECharts 6.1.0. No ApexCharts runtime, no CDN. The project is MIT licensed; ECharts and its dependencies retain their respective licenses. Inspired by RomRider's apexcharts-card configuration interface, but this preview uses newly written card code and is not an official fork. See https://github.com/RomRider/apexcharts-card and https://github.com/apache/echarts.
 
@@ -100,3 +100,36 @@ appearance:
   gradient: true
 ```
 Browser/HA visual validation remains necessary.
+
+## RC.8 — Studio
+
+- Per-series color thresholds: a threshold applies from its numeric value upward, with the series color below the first threshold. Six-digit hex colors. Time-series thresholds use ECharts visualMap; they take precedence over area gradients. Radial charts and colorized header values use the current value. 
+- Up to four Y-axes can be configured through Studio, with names, side, min/max and series assignments. Axes in use cannot be removed through the editor. 
+- Per-series horizontal reference lines (annotations) use that series' Y-axis. 
+- Named appearance presets are stored locally per HA user and browser, not synchronized across devices. They do not contain sensor IDs or history. 
+- Appearance/header-only configuration updates reuse existing history and chart instances; data-affecting edits still refresh. 
+
+```yaml
+yaxis:
+  - id: temperature
+    name: °C
+  - id: power
+    name: W
+    opposite: true
+series:
+  - entity: sensor.temperature
+    yaxis_id: temperature
+    color_threshold:
+      - value: 22
+        color: '#e8a34c'
+      - value: 25
+        color: '#ed7887'
+    annotations:
+      - value: 22
+        label: Setpoint
+        color: '#e8a34c'
+  - entity: sensor.power
+    yaxis_id: power
+```
+
+No stable release. Live Home Assistant editor validation remains necessary.
