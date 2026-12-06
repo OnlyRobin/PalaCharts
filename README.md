@@ -138,3 +138,22 @@ Threshold mapping splits the unbounded intervals into identical-color finite int
 
 ## RC.9 — Easy Studio
 Simple and Advanced editor modes (editor-only; switching does not change YAML). Studio groups axes, saved styles, thresholds and reference lines by series. Axis side selector, min/max validation, quick period buttons, visual style shortcuts that preserve sensors, reference-line shortcuts initialized with the current sensor value (or zero when unavailable), label alignment and visibility. Labels at explicit axis bounds point inward; out-of-range references are reported and not drawn. Axis titles reserve space. Axis and series appearance edits reuse history. Presets remain local per user/browser. No stable release; live HA visual validation remains necessary.
+
+## RC.10 — popup & dashboard controls
+Use PalaCharts as the `content` of an existing Browser Mod popup (Browser Mod is a separate integration). `display_mode: popup` uses a responsive chart height and defaults to zoom and toolbar; `height`, `zoom`, and `toolbar.show` override those defaults. Controls pan and zoom existing data without re-querying history. `now.show`, `now.label`, `now.color` add a time marker within the displayed period. `show.extremas` marks min/max of displayed (possibly aggregated) samples and `show.legend_value` displays the current entity value, not historical hover values. `extend_to: now` no longer creates empty future raw-history buckets. The editor exposes popup mode, toolbar and now line. Popup opening remains Browser Mod's responsibility; live HA verification is required.
+
+```yaml
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: Temperature
+      content:
+        type: custom:palacharts-card
+        display_mode: popup
+        now:
+          show: true
+        series:
+          - entity: sensor.temperature
+```

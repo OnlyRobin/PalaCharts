@@ -1,4 +1,4 @@
-export const VERSION = '0.1.0-rc.9';
+export const VERSION = '0.1.0-rc.10';
 const units={ms:1,millisecond:1,milliseconds:1,s:1000,sec:1000,second:1000,seconds:1000,m:60000,min:60000,minute:60000,minutes:60000,h:3600000,hr:3600000,hour:3600000,hours:3600000,d:86400000,day:86400000,days:86400000,w:604800000,week:604800000,weeks:604800000};
 export function duration(v){
   if(typeof v==='number'&&Number.isFinite(v))return v;
@@ -29,6 +29,8 @@ export function normalizeOptions(input){
   if(c.height==null&&a.chart?.height!=null)c.height=a.chart.height;
   if(c.animation==null&&typeof a.chart?.animations?.enabled==='boolean')c.animation=a.chart.animations.enabled;
   if(c.zoom==null&&typeof a.chart?.zoom?.enabled==='boolean')c.zoom=a.chart.zoom.enabled;
+  if(c.display_mode==='popup'&&c.zoom==null)c.zoom=true;
+  if(c.toolbar==null&&typeof a.chart?.toolbar?.show==='boolean')c.toolbar={show:a.chart.toolbar.show};
   if(c.show.legend==null&&typeof a.legend?.show==='boolean')c.show.legend=a.legend.show;
   c._legacy={legendPosition:['top','bottom'].includes(a.legend?.position)?a.legend.position:undefined,tooltip:a.tooltip?.enabled!==false,grid:a.grid?.show!==false,labels:a.xaxis?.labels?.show!==false,dataLabels:a.dataLabels?.enabled===true};
   c.series=Array.isArray(input.series)?input.series.map((s,i)=>{const entry=typeof s==='string'?{entity:s}:{...s};const defaults=input.all_series_config??{};const stroke=a.stroke??{};const pick=v=>Array.isArray(v)?v[i]:v;
@@ -47,8 +49,10 @@ export function preparePoints(points,s,start,end,now=Date.now()){
   let last=null;
   let p=points.map(([t,v])=>{if(v===null){if(s.fill_raw==='last')v=last;else if(s.fill_raw==='zero')v=0;}else last=v;
     return [t-offset,v===null?null:s.invert?-v:v];});
-  p=group(p,s.group_by,start,end).map(([t,v])=>[t+delta,v]);
   const extend=s.extend_to===true?'end':s.extend_to??false;
+  // Do not generate future empty buckets for explicitly now-limited raw history.
+  const groupEnd=extend==='now'&&!s.attribute_points&&!s.statistics?Math.max(start,Math.min(end,now-delta)):end;
+  p=group(p,s.group_by,start,groupEnd).map(([t,v])=>[t+delta,v]);
   const limit=extend==='end'?end:Math.min(now,end);
   if(['end','now'].includes(extend)&&['line','area'].includes(s.type??'line')&&p.length&&p.at(-1)[1]!==null&&p.at(-1)[0]<limit)p.push([limit,p.at(-1)[1]]);
   return p;

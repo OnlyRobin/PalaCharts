@@ -2,7 +2,7 @@ import {formatValue} from './core.js';
 export const isRadial=c=>['pie','donut','radialBar'].includes(c.chart_type);
 export const effectiveType=(c,s)=>isRadial(c)?c.chart_type:c.chart_type==='scatter'?'scatter':s.type??'line';
 export const gridOptions=()=>({columns:12,min_columns:3,rows:'auto'});
-export function plotHeight(c){return c.height??(isRadial(c)?Math.max(240,Math.ceil(c.chart_type==='radialBar'?c.series.length/2:1)*180):c.zoom?285:250);}
+export function plotHeight(c){return c.height??(c.display_mode==='popup'?'clamp(240px, 52vh, 520px)':isRadial(c)?Math.max(240,Math.ceil(c.chart_type==='radialBar'?c.series.length/2:1)*180):c.zoom?285:250);}
 export function pointSize(s,count){return Number.isFinite(s.symbol_size)?Math.max(1,Math.min(16,s.symbol_size)):count>500?2:count>100?3:5;}
 export function barPoints(points,s,start,end,width){
  if(s.bar_aggregation==='raw'||s.group_by?.func&&s.group_by.func!=='raw')return {data:points,averaged:false};
