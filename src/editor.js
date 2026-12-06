@@ -1,6 +1,5 @@
 import {clone,edit,firstSensor,add,remove} from './editor-config.js';
 import {duration,current} from './core.js';
-import {toolbarEnabled} from './popup.js';
 import {isRadial,effectiveType} from './chart-style.js';
 import {appearance,colorFor} from './appearance.js';
 import {axesFor,addAxis,removeAxis,canRemoveAxis,presetKey,readPresets,savePreset,deletePreset,makeAnnotation,axisChoices,axisIndex} from './studio.js';
@@ -22,7 +21,7 @@ class PalaChartsEditor extends HTMLElement{
   colorField(label,value,path,fallback='#5794ef'){const row=document.createElement('div');row.className='swatch';row.hidden=!this.advanced&&!this.basicField(path);const field=this.field(label,value,path);const picker=document.createElement('input');picker.type='color';picker.setAttribute('aria-label',label);picker.value=/^#[0-9a-f]{6}$/i.test(value??'')?value:/^#[0-9a-f]{6}$/i.test(fallback)?fallback:'#5794ef';picker.onchange=()=>{const source=path[0]==='series'&&['annotations','color_threshold'].includes(path[2])?edit(this.c,path.slice(0,3),this.seriesRules(path[1],path[2])):this.c;this.c=edit(source,path,picker.value);field.querySelector('input').value=picker.value;this.emit();};row.append(field,picker);return row;}
   seriesRules(i,k){const v=this.c.series?.[i];return (typeof v==='object'?v?.[k]:undefined)??this.c.all_series_config?.[k]??[];}
   axisSide(label,value,path,left,right){const l=document.createElement('label');l.textContent=label;const e=document.createElement('select');for(const [v,t] of [['left',left],['right',right]]){const o=document.createElement('option');o.value=v;o.textContent=t;e.append(o);}e.value=value?'right':'left';e.onchange=()=>{this.c=edit(this.c,path,e.value==='right');this.emit();};l.append(e);return l;}
-  check(label,value,path){const l=document.createElement('label');l.className='check';l.hidden=!this.advanced&&!this.basicField(path);const e=document.createElement('input');e.type='checkbox';e.checked=!!value;e.onchange=()=>{const source=path[0]==='series'&&['annotations','color_threshold'].includes(path[2])?edit(this.c,path.slice(0,3),this.seriesRules(path[1],path[2])):this.c;this.c=edit(source,path,e.checked);this.emit();};l.append(e,document.createTextNode(label));return l;}
+  check(label,value,path){const l=document.createElement('label');l.className='check';l.hidden=!this.advanced&&!this.basicField(path);const e=document.createElement('input');e.type='checkbox';e.checked=!!value;e.onchange=()=>{const source=path[0]==='series'&&['annotations','color_threshold'].includes(path[2])?edit(this.c,path.slice(0,3),this.seriesRules(path[1],path[2])):this.c;const inherited=path[0]==='series'&&path[2]==='show'?edit(source,path.slice(0,3),{...this.c.all_series_config?.show,...this.c.series?.[path[1]]?.show}):source;this.c=edit(inherited,path,e.checked);this.emit();};l.append(e,document.createTextNode(label));return l;}
   render(){
     const nl=this.lang?.startsWith('nl'),t=strings[nl?'nl':'en'],c=this.c,r=this.shadowRoot;r.replaceChildren();
     const st=document.createElement('style');st.textContent=css;r.append(st);

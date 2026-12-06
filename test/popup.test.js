@@ -5,3 +5,5 @@ test('now line retains annotations and excludes out-of-range time',()=>{const ma
 test('extrema ignore gaps and use display samples',()=>{const m=extremaOptions({show:{extremas:true},unit:'°C'},[[0,5],[1,null],[2,2],[3,6]],'#000',{},'nl');assert.deepEqual(m.data.map(x=>x.coord),[[2,2],[3,6]]);assert.equal(extremaOptions({},[[0,5]],'#000',{},'nl'),undefined);});
 test('current legend values preserve zero',()=>{const h={states:{'sensor.t':{state:'0'}}};assert.equal(legendValue('Temp',[{name:'Temp',entity:'sensor.t',unit:'°C',show:{legend_value:true}}],h,current,'nl'),'Temp · 0 °C');});
 test('grouped history extends to now without future buckets',()=>{const p=preparePoints([[0,2],[1000,4]],{group_by:{func:'avg',duration:'1s',fill:'last'},extend_to:'now'},0,10000,2500);assert.deepEqual(p,[[0,2],[1000,4],[2000,4],[2500,4]]);});
+
+test('series show overrides preserve inherited extrema and legend settings',()=>{const c=config({all_series_config:{show:{extremas:true,legend_value:true}},series:[{entity:'sensor.t',show:{legend_value:false}}]});assert.equal(c.series[0].show.extremas,true);assert.equal(c.series[0].show.legend_value,false);});

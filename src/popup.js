@@ -7,6 +7,7 @@ export function zoomWindow(z,action){
  if(action==='reset')return {start:0,end:100};
  if(action==='in'||action==='out'){
  const width=Math.min(100,Math.max(1,span*(action==='in'?.65:1/.65)));
+ if(width>=100-1e-9)return {start:0,end:100};
  const left=Math.max(0,Math.min(100-width,mid-width/2));return {start:left,end:left+width};
  }
  if(action==='left'||action==='right'){const left=Math.max(0,Math.min(100-span,start+(action==='left'?-1:1)*span*.35));return {start:left,end:left+span};}
