@@ -1,4 +1,4 @@
-# PalaCharts Card — 0.1.0-rc.1 development preview
+# PalaCharts Card — 0.1.0-rc.2 development preview
 
 An independent Home Assistant Lovelace card using Apache ECharts 6.1.0. No ApexCharts runtime, no CDN. The project is MIT licensed; ECharts and its dependencies retain their respective licenses. Inspired by RomRider's apexcharts-card configuration interface, but this preview uses newly written card code and is not an official fork. See https://github.com/RomRider/apexcharts-card and https://github.com/apache/echarts.
 
@@ -34,16 +34,40 @@ series:
       func: avg
 ```
 
-Use `15m` for durations (not `15min`). Supported duration suffixes: ms, s, m, h, d, w. Span alignment uses the browser's local timezone and fixed-duration intervals, which may differ from HA's timezone or DST boundaries.
+Duration aliases such as `15min`, `10sec`, and `-1h25` are supported, along with ms, s, m, h, d, w. Span alignment uses the browser's local timezone and fixed-duration intervals, which may differ from HA's timezone or DST boundaries.
 
 ## Preview compatibility
 
 Implemented in source: line/area/column/mixed, scatter, pie/donut/basic 0–100 radial gauges, multiple numeric Y axes, live header, periodic raw history, numeric attributes, long-term statistics, aggregation (avg/min/max/first/last/sum/diff/delta/median), gap/zero/last fill for grouped data, span alignment and offsets, HA theme text colors, inside/slider zoom, resize and disposal. Aggregations are sample-based, not time-weighted; delta semantics and bucket boundaries may differ from the upstream card. Pie/gauge use current sensor values, not historical aggregation. Unsupported options are not guaranteed to be flagged exhaustively.
 
-Not yet implemented: full apex_config translation, configuration templates, brush, series offsets, future data generator, JavaScript transforms, color thresholds, full header actions, annotations, exact HA timezone/calendar aggregation, editor, persistent cache, consolidated requests, visual parity, stable legend/zoom across refresh, every original option and HACS verification. No arbitrary JavaScript from YAML is evaluated. Existing cards should be migrated individually and compared side by side.
+Not yet implemented: full apex_config translation, configuration templates, brush, arbitrary JavaScript data generators and transforms, color thresholds, full header actions, annotations, exact HA timezone/calendar aggregation, editor, persistent cache, full visual parity, every original option and HACS verification. No arbitrary JavaScript from YAML is evaluated. Existing cards should be migrated individually and compared side by side.
 
 ## Release policy
 
 Development takes place on rc. Only publish prereleases after successful tests and builds. Stable releases require explicit owner approval. Do not add ApexCharts.js or dependencies with OEM redistribution restrictions.
 
 RC builds are published automatically from the rc branch when the package version is an unused `X.Y.Z-rc.N` version and CI passes. HACS custom repository installation is still experimental; until the default branch contains HACS metadata, use the manual installation instructions above. Never overwrite an existing RC tag. Bump both package.json and src/core.js for each new RC.
+
+## RC.2 — compatibility and performance
+
+- Batched history/statistics requests, per-connection identical in-flight deduplication, four concurrent query groups, 20-second timeout, per-series failures.
+- Hidden tabs stop polling; header updates only when relevant values change; low-performance mode limits pixel ratio and animation.
+- Legend selection and relative zoom persist during refresh. Offsets, time_delta, fill_raw, invert, explicit extend_to, float_precision (header), color_list and selected apex_config settings are supported. Other settings are reported when recognized as unsupported; this is not complete compatibility.
+- Structured forecast data without executing YAML JavaScript:
+
+```yaml
+type: custom:palacharts-card
+graph_span: 2h
+span:
+  start: hour
+series:
+  - entity: sensor.rain_forecast
+    type: column
+    attribute_points:
+      attribute: forecast
+      time_key: time
+      value_key: intensity
+      time_unit: ms
+```
+
+The attribute must contain objects with matching time and value keys, or timestamp/value pairs. Numeric timestamps are milliseconds unless time_unit is s; strings must be parseable date/time values. This is a safe declarative alternative, not a compatible replacement for arbitrary data_generator code. Use `performance_mode: low` on older tablets. No live HA/browser validation yet.

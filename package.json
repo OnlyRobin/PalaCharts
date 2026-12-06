@@ -1,5 +1,5 @@
 {
-  "name": "palacharts-card", "version": "0.1.0-rc.1", "private": true, "type": "module", "license": "MIT",
-  "scripts": {"test": "node --test", "build": "node scripts/build.mjs", "check": "node --check src/card.js && node --check src/core.js && npm test"},
+  "name": "palacharts-card", "version": "0.1.0-rc.2", "private": true, "type": "module", "license": "MIT",
+  "scripts": {"test": "node --test", "build": "node scripts/build.mjs", "check": "node --check src/card.js && node --check src/core.js && node --check src/data.js && npm test"},
   "dependencies": {"echarts": "6.1.0"}, "devDependencies": {"esbuild": "0.25.5"}
 }
