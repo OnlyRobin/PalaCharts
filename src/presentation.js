@@ -1,9 +1,10 @@
 import {formatValue} from './core.js';
 import {effectiveType} from './chart-style.js';
+import {appearance} from './appearance.js';
 export function chartLayout(c){
- const legend=c.show?.legend!==false,top=legend&&c._legacy?.legendPosition==='top',bottom=legend&&!top;
- const zoom=!!c.zoom;
- return {gridTop:top?40:12,gridBottom:zoom?(bottom?84:52):(bottom?32:16),sliderBottom:bottom?32:6,legendTop:top?0:undefined,legendBottom:bottom?0:undefined,legendVisible:legend};
+ const a=appearance(c),legend=c.show?.legend!==false,top=legend&&a.legendPosition==='top',bottom=legend&&!top;
+ const slider=!!c.zoom&&a.zoomStyle==='slider',extra=Math.max(0,a.legendSize-11),axisExtra=Math.max(0,a.labelSize-11);
+ return {gridTop:top?40+extra:12,gridBottom:(slider?(bottom?84+extra:52):(bottom?32+extra:16))+axisExtra,sliderBottom:bottom?32+extra:6,legendTop:top?0:undefined,legendBottom:bottom?0:undefined,legendVisible:legend};
 }
 export function localDate(value,locale,timeZone,hours12){
  const date=new Date(value);if(!Number.isFinite(+date))return '';

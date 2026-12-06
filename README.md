@@ -1,4 +1,4 @@
-# PalaCharts Card — 0.1.0-rc.6 development preview
+# PalaCharts Card — 0.1.0-rc.7 development preview
 
 An independent Home Assistant Lovelace card using Apache ECharts 6.1.0. No ApexCharts runtime, no CDN. The project is MIT licensed; ECharts and its dependencies retain their respective licenses. Inspired by RomRider's apexcharts-card configuration interface, but this preview uses newly written card code and is not an official fork. See https://github.com/RomRider/apexcharts-card and https://github.com/apache/echarts.
 
@@ -86,3 +86,17 @@ Automatic Sections height by default. Existing manually sized cards can set `gri
 
 ## RC.6 — shared tooltip and history fidelity
 All visible time series are shown in one tooltip. Raw history lines use the last recorded state at or before the cursor, with its sample time when different; unavailable states stay unavailable. Aggregated line values are labeled by their interval start, and scatter/columns/statistics/forecast values without an exact matching time show a dash. No additional history queries on hover. Built-in LTTB downsampling is disabled to avoid losing sparse changes and gaps; large-history performance still needs measurement. Editor offers explicit missing-value handling; default is to preserve gaps. Improved gauge size, chart palette, locale-aware Y-axis labels and entity heading refresh. No stable release.
+
+## RC.7 — PalaCharts Customizer
+Three editor tabs: General, Appearance and Series. Four design presets (classic, studio, compact, minimal), five palettes, native color pickers, card padding/radius/background, title and value sizes, header alignment, grid/axis/legend/tooltip controls, zoom mode, animation duration and primary Y-axis settings. Per series: line dash style, point markers, gap connection and max bar width. Default classic keeps RC.6 styling. Connecting gaps is opt-in and does not change the stored measurements or tooltip lookup. Reset appearance preserves data and series configuration. All controls are declarative.
+
+```yaml
+appearance:
+  preset: studio
+  palette: ocean
+  radius: 18
+  legend_align: center
+  grid_style: dashed
+  gradient: true
+```
+Browser/HA visual validation remains necessary.
