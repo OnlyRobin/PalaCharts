@@ -1,4 +1,4 @@
-# PalaCharts Card — 0.1.0-rc.3 development preview
+# PalaCharts Card — 0.1.0-rc.4 development preview
 
 An independent Home Assistant Lovelace card using Apache ECharts 6.1.0. No ApexCharts runtime, no CDN. The project is MIT licensed; ECharts and its dependencies retain their respective licenses. Inspired by RomRider's apexcharts-card configuration interface, but this preview uses newly written card code and is not an official fork. See https://github.com/RomRider/apexcharts-card and https://github.com/apache/echarts.
 
@@ -74,3 +74,9 @@ The attribute must contain objects with matching time and value keys, or timesta
 
 ## RC.3 — visual editor
 The initial Dutch/English visual editor exposes title, graph period, refresh, chart type, performance, header, legend, zoom, animations and basic series settings. Advanced YAML is preserved. Native input validation and configuration helper tests are included. Browser/HA editor behavior has not been validated in a real installation.
+
+## RC.4 — dashboard polish
+
+![PalaCharts icon](brand/icon.png)
+
+Theme-aware tooltips with locale, Home Assistant timezone and units; separate zoom navigator and scrollable legend; adaptive numeric axes for line and area series (columns retain zero baseline). Branded title icon can be disabled with `header.show_logo: false`. The supplied icon is bundled in the JS, so no remote image is needed at runtime. The Marketplace itself may display a generic dashboard icon.

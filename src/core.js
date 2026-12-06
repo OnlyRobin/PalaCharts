@@ -1,4 +1,4 @@
-export const VERSION = '0.1.0-rc.3';
+export const VERSION = '0.1.0-rc.4';
 const units={ms:1,millisecond:1,milliseconds:1,s:1000,sec:1000,second:1000,seconds:1000,m:60000,min:60000,minute:60000,minutes:60000,h:3600000,hr:3600000,hour:3600000,hours:3600000,d:86400000,day:86400000,days:86400000,w:604800000,week:604800000,weeks:604800000};
 export function duration(v){
   if(typeof v==='number'&&Number.isFinite(v))return v;

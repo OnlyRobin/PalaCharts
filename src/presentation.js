@@ -1,0 +1,25 @@
+import {formatValue} from './core.js';
+export function chartLayout(c){
+ const legend=c.show?.legend!==false,top=legend&&c._legacy?.legendPosition==='top',bottom=legend&&!top;
+ const zoom=!!c.zoom;
+ return {gridTop:top?40:12,gridBottom:zoom?(bottom?96:62):(bottom?45:20),sliderBottom:bottom?40:8,legendTop:top?0:undefined,legendBottom:bottom?0:undefined,legendVisible:legend};
+}
+export function localDate(value,locale,timeZone,hours12){
+ const date=new Date(value);if(!Number.isFinite(+date))return '';
+ const opts={day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',...(typeof hours12==='boolean'?{hour12:hours12}:{}),...(timeZone?{timeZone}:{})};
+ try{return new Intl.DateTimeFormat(locale,opts).format(date);}catch{return new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(date);}
+}
+const safe=v=>String(v??'').replace(/[{}|\r\n]/g,' ');
+export function tooltipText(params,series,locale,timeZone,hours12){
+ const list=Array.isArray(params)?params:[params];const first=list[0];if(!first)return '';
+ const axis=Array.isArray(first.value);const rows=axis?[localDate(first.value[0],locale,timeZone,hours12)]:[];
+ for(const p of list){const s=series.find(s=>s.id===p.seriesId)??series.find(s=>s.name===(axis?p.seriesName:p.name))??{};const v=Array.isArray(p.value)?p.value[1]:p.value;
+ rows.push(safe(axis?p.seriesName:p.name)+'  '+formatValue(typeof v==='number'&&Number.isFinite(v)?v:null,s,locale)+(v==null?'':s.unit?' '+safe(s.unit):''));}
+ return rows.join('\n');
+}
+export function useDataScale(c,axisIndex){
+ if(c.stacked)return false;const axes=c.yaxis?.length?c.yaxis:[{}];const a=axes[axisIndex]??{};
+ if(typeof a.min==='number'||typeof a.max==='number')return false;
+ const series=c.series.filter(s=>s.show?.in_chart!==false&&Math.max(s.yaxis_id?axes.findIndex(x=>x.id===s.yaxis_id):0,0)===axisIndex);
+ return series.length>0&&series.every(s=>(s.type??'line')!=='column');
+}
