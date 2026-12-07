@@ -78,7 +78,7 @@ jobs:
           gh release create "$TAG" release/palacharts-card.js release/THIRD_PARTY_NOTICES.txt release/palacharts-studio.zip release/palacharts-integration.zip \
             --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "PalaCharts Studio $TAG (test release)" \
-            --notes "RC.17: versioned Studio and converter module imports, visible version diagnostics, release validation for the full import chain. CI passed; live conversion verification required."
+            --notes "RC.18: series-colored tooltip dots and values, historical threshold colors, escaped HTML tooltips for time-series and radial charts. RC.17 cache fixes retained. CI passed; live rendering verification required."
 
   marketplace-test-snapshot:
     needs: [build, prerelease]
@@ -88,10 +88,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Limit default-branch snapshot to RC.17
+      - name: Limit default-branch snapshot to RC.18
         id: preview
         run: |
-          echo "enabled=$(node -p "require('./package.json').version === '0.1.0-rc.17'")" >> "$GITHUB_OUTPUT"
+          echo "enabled=$(node -p "require('./package.json').version === '0.1.0-rc.18'")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.preview.outputs.enabled == 'true'
         with:
@@ -108,7 +108,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release view v0.1.0-rc.17 --json isPrerelease --jq '.isPrerelease' | grep -qx true
+          gh release view v0.1.0-rc.18 --json isPrerelease --jq '.isPrerelease' | grep -qx true
           test -s preview-artifact/palacharts-card.js
           cp preview-artifact/palacharts-card.js preview-artifact/THIRD_PARTY_NOTICES.txt marketplace-main/
           cp hacs.json README.md marketplace-main/
@@ -123,5 +123,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json README.md docs/configuration-history.md brand/icon.png custom_components/palacharts
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish RC.17 test snapshot for Marketplace (not stable)"
+          git commit -m "Publish RC.18 test snapshot for Marketplace (not stable)"
           git push origin HEAD:main
