@@ -6,7 +6,8 @@ import {VERSION} from '../src/core.js';
 const pkg=JSON.parse(readFileSync('package.json','utf8'));
 const hacs=JSON.parse(readFileSync('hacs.json','utf8'));
 assert.equal(VERSION,pkg.version,'Version mismatch');
-assert.equal(hacs.filename,'palacharts-card.js');
+assert.equal(hacs.filename,'palacharts-integration.zip');
+assert.equal(hacs.zip_release,true);
 const allowed=new Set(['MIT','Apache-2.0','BSD-2-Clause','BSD-3-Clause','ISC','0BSD']);
 const paths=execFileSync('npm',['ls','--omit=dev','--all','--parseable'],{encoding:'utf8'}).trim().split(/\r?\n/);
 for(const path of paths){
