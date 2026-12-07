@@ -1,0 +1,41 @@
+name: Synchronize README
+on:
+  push:
+    branches: [main]
+    paths: [README.md]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: palacharts-readme-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Copy canonical README to rc and stable
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main rc stable
+          git show origin/main:README.md > /tmp/palacharts-readme.md
+          for branch in rc stable; do
+            git checkout -B "$branch" "origin/$branch"
+            cp /tmp/palacharts-readme.md README.md
+            git add README.md
+            if ! git diff --cached --quiet; then
+              git commit -m "Docs: synchronize canonical README [skip ci]"
+              git push origin "HEAD:refs/heads/$branch"
+            fi
+          done
+          git fetch origin main rc stable
+          for branch in rc stable; do
+            test "$(git rev-parse origin/main:README.md)" = "$(git rev-parse "origin/$branch:README.md")"
+          done
