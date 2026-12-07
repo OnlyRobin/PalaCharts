@@ -4,7 +4,11 @@
 
 **Open-source charts and central chart management for Home Assistant.** Powered by Apache ECharts; no ApexCharts.js dependency or paid ApexCharts OEM licence. MIT project licence; dependency notices are included.
 
-**Test release / testversie: v0.1.0-rc.23.** No stable release or official catalog approval yet.
+**Test release / testversie: v0.1.0-rc.24.** No stable release or official catalog approval yet.
+
+## RC.24 — Form accessibility and browser diagnostics
+
+Studio and the chart Customizer now use stable, named and labelled input fields, including migration checkboxes, filters, color controls, template values and JSON editing. Browser tests check these fields inside the component shadow roots for missing and duplicate identifiers and missing labels. This addresses browser form diagnostics, not unsupported ApexCharts conversion logic. Remaining blocked charts can be exported from Migration Center for analysis.
 
 ## RC.23 — Advanced migration compatibility
 
@@ -44,7 +48,7 @@ Studio, converter and inventory now use release-specific module URLs. The Studio
 
 1. Maak een Home Assistant-back-up. Ga naar **Instellingen → Marketplace**.
 2. Open het menu met drie puntjes → aangepaste repositories. Voeg `https://github.com/OnlyRobin/PalaCharts` toe als **Integratie**, niet als Dashboard. Dit is een aangepaste repository, geen officiële catalogusvermelding.
-3. Kies **PalaCharts Studio**. Gebruik indien nodig **Andere versie installeren** en selecteer **v0.1.0-rc.23**. Voor toekomstige testupdates: schakel bij het Marketplace-apparaat de entiteit Pre-release in en zet deze aan.
+3. Kies **PalaCharts Studio**. Gebruik indien nodig **Andere versie installeren** en selecteer **v0.1.0-rc.24**. Voor toekomstige testupdates: schakel bij het Marketplace-apparaat de entiteit Pre-release in en zet deze aan.
 4. Installeer en herstart Home Assistant als daarom wordt gevraagd. Voeg via **Instellingen → Apparaten & diensten → Integratie toevoegen** PalaCharts Studio toe als die nog niet bestaat. Een bestaande configuratie-entry blijft behouden.
 5. Vernieuw de browser. Open **PalaCharts** in de zijbalk of de integratie-instellingen. De integratie bevat de kaart, het beheerpanel en alle iconen. Bij UI-beheerde dashboardresources wordt de kaartmodule automatisch geregistreerd.
 
