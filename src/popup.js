@@ -23,7 +23,7 @@ export function extremaOptions(s,data,color,theme,locale){
  let min,max;for(const p of data){if(!Number.isFinite(p[0])||!Number.isFinite(p[1]))continue;if(!min||p[1]<min[1])min=p;if(!max||p[1]>max[1])max=p;}
  if(!min)return undefined;
  const nl=locale?.startsWith('nl'),entry=(p,name)=>({name,coord:p,value:p[1]});
- return {silent:true,symbol:'circle',symbolSize:8,itemStyle:{color},label:{show:true,position:'inside',fontSize:11,color:theme.fg,backgroundColor:theme.bg,padding:[3,5],borderRadius:4,textBorderWidth:0,formatter:p=>p.name+' '+formatValue(p.value,s,locale)+(s.unit?' '+s.unit:'')},data:min[1]===max[1]?[entry(min,nl?'Min/max':'Min/max')]:[entry(min,'Min'),entry(max,'Max')]};
+ return {silent:true,symbol:'circle',symbolSize:8,itemStyle:{color},label:{show:true,position:theme.extremaStyle==='compact'?'top':'inside',fontSize:11,color:theme.fg,backgroundColor:theme.bg,padding:[3,5],borderRadius:4,textBorderWidth:0,formatter:p=>p.name+' '+formatValue(p.value,s,locale)+(s.unit?' '+s.unit:'')},data:min[1]===max[1]?[entry(min,nl?'Min/max':'Min/max')]:[entry(min,'Min'),entry(max,'Max')]};
 }
 export function legendValue(name,display,hass,current,locale){const s=display.find(s=>s.name===name);if(!s||s.show?.legend_value!==true)return name;const v=current(s,hass);return name+' · '+formatValue(v,s,locale)+(v!==null&&s.unit?' '+s.unit:'');}
 

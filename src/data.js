@@ -1,12 +1,14 @@
 import {attributePoints,historyPoints,statPoints,preparePoints,requestRange} from './core.js';
 // Share identical in-flight read-only requests within one HA connection, never across sessions.
-const pending=new WeakMap();
-function request(hass,query){
+const pending=new WeakMap(),recent=new WeakMap();
+export const historyCacheLimits=Object.freeze({ttl:3000,entries:16,rows:20000});
+export function request(hass,query){
   const identity=hass.connection??hass;
   let map=pending.get(identity);if(!map){map=new Map();pending.set(identity,map);}
-  const key=JSON.stringify(query);if(map.has(key))return map.get(key);
+  const key=JSON.stringify([hass.user?.id??null,query]);if(map.has(key))return map.get(key);
+  let cache=recent.get(identity);if(!cache){cache=new Map();recent.set(identity,cache);}const hit=cache.get(key);if(hit&&Date.now()-hit.time<historyCacheLimits.ttl)return Promise.resolve(hit.value);cache.delete(key);
   let timer;
-  const promise=Promise.race([Promise.resolve().then(()=>hass.callWS(query)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Home Assistant history request timed out')),45000);})]).finally(()=>{clearTimeout(timer);if(map.get(key)===promise)map.delete(key);});
+  const promise=Promise.race([Promise.resolve().then(()=>hass.callWS(query)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Home Assistant history request timed out')),45000);})]).then(value=>{const rows=Object.values(value??{}).reduce((n,v)=>n+(Array.isArray(v)?v.length:0),0);if(rows>0&&rows<=historyCacheLimits.rows){for(const [k,v] of cache)if(Date.now()-v.time>=historyCacheLimits.ttl)cache.delete(k);while(cache.size>=historyCacheLimits.entries||[...cache.values()].reduce((n,v)=>n+v.rows,rows)>historyCacheLimits.rows)cache.delete(cache.keys().next().value);cache.set(key,{time:Date.now(),value,rows});}return value;}).finally(()=>{clearTimeout(timer);if(map.get(key)===promise)map.delete(key);});
   if(map.size<100)map.set(key,promise);
   return promise;
 }
