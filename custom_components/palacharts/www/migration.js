@@ -1,6 +1,6 @@
 // Explicit data-only conversion. Never evaluate legacy JavaScript.
-import {clone,INVENTORY_VERSION} from './inventory.js?v=0.1.0-rc.27';
-export const MIGRATION_VERSION='0.1.0-rc.27';
+import {clone,INVENTORY_VERSION} from './inventory.js?v=0.1.0-rc.28';
+export const MIGRATION_VERSION='0.1.0-rc.28';
 if(INVENTORY_VERSION!==MIGRATION_VERSION)throw Error('PalaCharts inventory version mismatch; refresh the browser');
 const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const pick=(x,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(x??{},k)).map(k=>[k,clone(x[k])]));
@@ -73,6 +73,35 @@ export function templateFields(value,path=[]){
 export function templateExample(field){
  const k=field.path.at(-1);
  return k==='graph_span'?'24h':k==='offset'||k==='time_delta'?'0d':k==='update_interval'?'1m':k==='title'?'Voorbeeld / Preview':'';
+}
+// Deliberate allowlist: parse literal day-offset expressions, never execute template JS.
+export function helperPreview(field,states){
+ const k=field.path.at(-1);
+ if(!['title','offset','time_delta'].includes(k))return null;
+ const expr=field.expression;
+ const plain=/^\$\{\s*(['"])-\1\s*\+\s*states\[\s*(['"])(input_number\.[a-z0-9_]+)\2\s*\]\.state\s*\+\s*(['"])d\4\s*\}$/.exec(expr);
+ const integer=/^\$\{\s*(['"])-\1\s*\+\s*parseInt\(\s*states\[\s*(['"])(input_number\.[a-z0-9_]+)\2\s*\]\.state\s*(?:,\s*10\s*)?\)\s*\+\s*(['"])d\4\s*\}$/.exec(expr);
+ const match=plain??integer;if(!match)return null;
+ const entity=match[3],raw=Object.hasOwn(states??{},entity)?states[entity]?.state:undefined;
+ if(typeof raw!=='string'||!/^\d+(?:\.\d+)?$/.test(raw)||!Number.isFinite(Number(raw))||Number(raw)>36500)return null;
+ const value='-'+(integer?String(Number.parseInt(raw,10)):raw)+'d';
+ return {entity,value};
+}
+export function templatePreviewValues(config,states,templateContext=false){
+ const fields=templateFields(config),values={},sources={};
+ for(const field of fields){const key=JSON.stringify(field.path),resolved=templateContext?helperPreview(field,states):null;if(resolved){values[key]=resolved.value;sources[key]=resolved.entity;}else values[key]=templateExample(field);}
+ return {values,sources,automatic:fields.length>0&&fields.every(f=>Object.hasOwn(sources,JSON.stringify(f.path)))};
+}
+export function migrationMessage(value,nl=false){
+ const s=String(value);if(!nl)return s;
+ if(s==='Dynamic template: individual preview and approval required')return 'Dynamische variabelen: individueel bekijken en bevestigen vereist';
+ if(s.includes(': dynamic template preserved; preview value only'))return s.replace(': dynamic template preserved; preview value only',': dynamische variabele blijft behouden; waarde alleen voor voorbeeld');
+ if(s.includes(': dynamic template requires individual preview in its wrapper'))return s.replace(': dynamic template requires individual preview in its wrapper',': individueel voorbeeld in oorspronkelijke template-wrapper vereist');
+ if(s.startsWith('Configuration: '))return 'Configuratiecontrole: '+migrationMessage(s.slice(15),true);
+ if(s.startsWith('Invalid duration: '))return 'Ongeldige periode: '+s.slice(18);
+ if(s.startsWith('Preview value required: '))return 'Voorbeeldwaarde vereist: '+s.slice(24);
+ if(s.startsWith('Unresolved preview variable: '))return 'Niet-ingevulde voorbeeldvariabele: '+s.slice(29);
+ return s;
 }
 export function previewConfig(config,values={}){
  const next=clone(config);
