@@ -177,3 +177,7 @@ The Studio release ZIP now includes local `custom_components/palacharts/brand/` 
 
 ## RC.15 — Studio migration and compact inventory
 Convert ApexCharts cards individually in Studio, preview and customize the converted draft, export the original chart or full dashboard backup, and explicitly save in the original nested location on storage dashboards. YAML dashboards remain export-only. Conversion uses an explicit supported-option mapping; unknown styling options are reported, and unsupported data generators, transforms, templates or critical settings block saving. No arbitrary legacy JavaScript is run, no automatic bulk writes, and no removal of the ApexCharts installation. Chart inventory is grouped by dashboard with dashboard/type filters, search and 12 results per page. Review all conversion warnings before saving; full ApexCharts parity is not guaranteed. Live HA testing remains necessary.
+
+## v1.0.0 — first stable baseline
+
+Owner-approved RC.28 functionality, version synchronization and stable release packaging. No new chart engine features. Always make a full Home Assistant backup before installation, updating or migration. See [release checklist](release-checklist.md) for verification gaps.
