@@ -7,10 +7,10 @@ function state(hass){
  if(!s){s={pending:new Map(),cache:new Map(),active:0,queue:[],metrics:{requests:0,shared:0,cacheHits:0,failed:0,peakActive:0}};states.set(identity,s);}return s;
 }
 export function historyDiagnostics(hass){const s=state(hass);return {...s.metrics,active:s.active,queued:s.queue.length,cacheEntries:s.cache.size};}
-function drain(s){while(s.active<historyCacheLimits.active&&s.queue.length){const job=s.queue.shift();s.active++;s.metrics.peakActive=Math.max(s.metrics.peakActive,s.active);
+function drain(s){while(s.active<historyCacheLimits.active&&s.queue.length){const job=s.queue.shift();clearTimeout(job.timer);s.active++;s.metrics.peakActive=Math.max(s.metrics.peakActive,s.active);
  Promise.resolve().then(job.run).then(job.resolve,job.reject).finally(()=>{s.active--;drain(s);});
 }}
-function schedule(s,run){if(s.queue.length>=historyCacheLimits.queue)return Promise.reject(Error('PalaCharts history queue is full'));return new Promise((resolve,reject)=>{s.queue.push({run,resolve,reject});drain(s);});}
+function schedule(s,run){if(s.queue.length>=historyCacheLimits.queue)return Promise.reject(Error('PalaCharts history queue is full'));return new Promise((resolve,reject)=>{const job={run,resolve,reject,timer:null};job.timer=setTimeout(()=>{const i=s.queue.indexOf(job);if(i>=0){s.queue.splice(i,1);reject(Error('PalaCharts history queue timed out'));}},45000);s.queue.push(job);drain(s);});}
 export function request(hass,query){
  const s=state(hass),map=s.pending,cache=s.cache,key=JSON.stringify([hass.user?.id??null,query]);
  if(map.has(key)){s.metrics.shared++;return map.get(key);}

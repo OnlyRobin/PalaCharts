@@ -18,8 +18,10 @@ test('Studio and all imported modules use matching release-specific URLs',()=>{
  assert.equal(JSON.parse(readFileSync(path+'manifest.json','utf8')).version,VERSION);
 });
 test('reported screenshot style settings do not disable conversion in the versioned converter',async()=>{
- const {convertApex:versioned}=await import('../custom_components/palacharts/www/migration.js?v=0.1.0-rc.21');
+ const {convertApex:versioned}=await import('../custom_components/palacharts/www/migration.js?v=0.1.0-rc.22');
  const source={type:'custom:apexcharts-card',graph_span:'2h',cache:true,experimental:{color_threshold:true},series:[{entity:'sensor.power',type:'area',show:{header_color_threshold:true}}],apex_config:{plotOptions:{bar:{columnWidth:'50%'}},legend:{showForSingleSeries:false},fill:{opacity:.2},chart:{toolbar:{tools:{zoom:true}}},xaxis:{tooltip:{enabled:false},labels:{format:'HH:mm'}}}};
  const r=versioned(source);assert.deepEqual(r.blockers,[]);assert.ok(r.warnings.includes('apex_config.plotOptions'));assert.equal(r.config.type,'custom:palacharts-card');
  assert.deepEqual(versioned({...source,series:[{entity:'sensor.power',transform:'return x*2'}]}).blockers,['series[0].transform']);
 });
+
+test('management and card runtime versions must agree with Studio',()=>{const panel=readFileSync('custom_components/palacharts/www/studio-panel.js','utf8');const card=readFileSync('src/card.js','utf8');assert.ok(panel.includes("./management.js?v="+VERSION));assert.match(panel,/\.version!==STUDIO_VERSION/);assert.match(card,/static get version\(\)\{return VERSION;\}/);});

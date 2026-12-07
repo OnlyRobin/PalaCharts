@@ -1,4 +1,4 @@
-export const INVENTORY_VERSION='0.1.0-rc.21';
+export const INVENTORY_VERSION='0.1.0-rc.22';
 export const clone=x=>JSON.parse(JSON.stringify(x));
 export function chartsIn(config){
  const out=[];

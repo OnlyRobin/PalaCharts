@@ -19,6 +19,14 @@ jobs:
       - run: npm run check
       - run: node scripts/verify-release.mjs
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-smoke-screenshots
+          path: artifacts/browser/
+          if-no-files-found: ignore
       - run: python -m pip install --disable-pip-version-check Pillow==12.1.1
       - run: python scripts/build-studio-brand.py
       - run: |
@@ -78,9 +86,12 @@ jobs:
           gh release create "$TAG" release/palacharts-card.js release/THIRD_PARTY_NOTICES.txt release/palacharts-studio.zip release/palacharts-integration.zip \
             --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "PalaCharts Studio $TAG (test release)" \
-            --notes "RC.21: shared history request scheduler, opt-in render reduction preserving gaps and extrema, retry backoff with stale-data status, chart diagnostics and prior Studio management features. CI passed; live HA verification required."
+            --notes "RC.22: browser smoke-test release gate, bundled card version checks, queue timeout, stable/RC snapshot separation and final release checklist. Includes all RC.19–21 enhancements. Mock HA browser tests and CI passed; actual Home Assistant installation, upgrade and data parity still require verification."
 
   marketplace-test-snapshot:
+    concurrency:
+      group: palacharts-marketplace-snapshot
+      cancel-in-progress: false
     needs: [build, prerelease]
     if: github.event_name == 'push' && github.ref == 'refs/heads/rc'
     runs-on: ubuntu-latest
@@ -88,10 +99,21 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Limit default-branch snapshot to RC.21
+      - name: Test snapshot only before the first stable release
         id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          echo "enabled=$(node -p "require('./package.json').version === '0.1.0-rc.21'")" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          echo "enabled=false" >> "$GITHUB_OUTPUT"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$ ]]; then exit 0; fi
+          STABLE=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')
+          if [[ -n "$STABLE" ]]; then echo "Stable exists: RC available by tag only."; exit 0; fi
+          HEAD=$(git ls-remote origin refs/heads/rc | cut -f1)
+          if [[ "$HEAD" != "$GITHUB_SHA" ]]; then echo "Superseded RC snapshot."; exit 0; fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.preview.outputs.enabled == 'true'
         with:
@@ -108,12 +130,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release view v0.1.0-rc.21 --json isPrerelease --jq '.isPrerelease' | grep -qx true
+          VERSION=$(node -p "require('./package.json').version")
+          gh release view "v$VERSION" --json isPrerelease --jq '.isPrerelease' | grep -qx true
+          STABLE=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')
+          if [[ -n "$STABLE" ]]; then exit 0; fi
+          HEAD=$(git ls-remote origin refs/heads/rc | cut -f1)
+          if [[ "$HEAD" != "$GITHUB_SHA" ]]; then exit 0; fi
           test -s preview-artifact/palacharts-card.js
           cp preview-artifact/palacharts-card.js preview-artifact/THIRD_PARTY_NOTICES.txt marketplace-main/
           cp hacs.json README.md marketplace-main/
           mkdir -p marketplace-main/docs
-          cp docs/configuration-history.md docs/roadmap.md marketplace-main/docs/
+          cp docs/configuration-history.md docs/roadmap.md docs/release-checklist.md marketplace-main/docs/
           mkdir -p marketplace-main/custom_components/palacharts
           unzip -o preview-artifact/palacharts-integration.zip -d marketplace-main/custom_components/palacharts
           mkdir -p marketplace-main/brand
@@ -121,7 +148,7 @@ jobs:
           cd marketplace-main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json README.md docs/configuration-history.md docs/roadmap.md brand/icon.png custom_components/palacharts
+          git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json README.md docs/configuration-history.md docs/roadmap.md docs/release-checklist.md brand/icon.png custom_components/palacharts
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish RC.21 test snapshot for Marketplace (not stable)"
+          git commit -m "Publish $VERSION test snapshot for Marketplace (not stable)"
           git push origin HEAD:main
