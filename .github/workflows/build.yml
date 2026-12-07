@@ -86,7 +86,7 @@ jobs:
           gh release create "$TAG" release/palacharts-card.js release/THIRD_PARTY_NOTICES.txt release/palacharts-studio.zip release/palacharts-integration.zip \
             --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "PalaCharts Studio $TAG (test release)" \
-            --notes "RC.27: month/year duration compatibility, configuration preflight in Migration Center, inline preview errors and monthly migration regression tests. Fixed duration matches ApexCharts; calendar statistics remain separate. Mock HA tests; live dashboard verification required."
+            --notes "RC.28: safe helper-based template preview, direct reviewed conversion retaining original expressions, Dutch template diagnostics, manual fallback and regression tests. Dynamic cards remain excluded from batch conversion. Mock HA tests; live dashboard verification required."
 
   marketplace-test-snapshot:
     concurrency:

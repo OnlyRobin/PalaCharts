@@ -9,7 +9,7 @@ with ZipFile(sys.argv[1]) as z:
     assert required <= names, required - names
     assert all(not n.startswith("/") and ".." not in PurePosixPath(n).parts and not n.startswith("custom_components/") for n in names)
     m = json.loads(z.read("manifest.json"))
-    assert m["domain"] == "palacharts" and m["version"] == "0.1.0-rc.27"
+    assert m["domain"] == "palacharts" and m["version"] == "0.1.0-rc.28"
     version = m["version"]
     panel = z.read("www/studio-panel.js").decode()
     migration = z.read("www/migration.js").decode()

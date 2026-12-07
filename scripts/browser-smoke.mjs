@@ -19,9 +19,10 @@ let browser;try{
    {type:'custom:apexcharts-card',header:{show:true,title:'Live power'},series:[{entity:'sensor.power',color:'#e83e8c',type:'area'}],experimental:{color_threshold:true},apex_config:{plotOptions:{bar:{columnWidth:'50%'}}}},
    {type:'custom:apexcharts-card',header:{title:'Solar'},graph_span:'7month',span:{end:'month'},series:[{entity:'sensor.solar',type:'column',group_by:{duration:'1month',func:'max'}}]},
    {type:'custom:apexcharts-card',header:{title:'Blocked'},series:[{entity:'sensor.power',transform:'return x*2'}]},
-   {type:'custom:config-template-card',variables:{span:'"24h"'},card:{type:'custom:apexcharts-card',header:{title:'Dynamic power'},graph_span:String.fromCharCode(36)+'{span}',series:[{entity:'sensor.power'}],apex_config:{yaxis:{min:0,max:500}}}}
+   {type:'custom:config-template-card',variables:{span:'"24h"'},card:{type:'custom:apexcharts-card',header:{title:'Dynamic power'},graph_span:String.fromCharCode(36)+'{span}',series:[{entity:'sensor.power'}],apex_config:{yaxis:{min:0,max:500}}}},
+   {type:'custom:config-template-card',entities:['input_number.day_a','input_number.day_b'],card:{type:'custom:apexcharts-card',header:{show:true,title:String.fromCharCode(36)+"{'-' + parseInt(states['input_number.day_a'].state) +'d'}"},graph_span:'30h',series:[{entity:'sensor.solar',name:'Helper day comparison',offset:String.fromCharCode(36)+"{'-' + states['input_number.day_a'].state +'d'}"},{entity:'sensor.power',offset:String.fromCharCode(36)+"{'-' + states['input_number.day_b'].state +'d'}"}]}}
   ]}]};
-  window.saveCount=0;window.hass={connection:{},user:{id:'test-admin',is_admin:true},language:'en',locale:{language:'en'},config:{time_zone:'UTC'},states:{'sensor.power':{state:'100',attributes:{friendly_name:'Power',unit_of_measurement:'W'}},'sensor.solar':{state:'400',attributes:{friendly_name:'Solar',unit_of_measurement:'W'}}},callWS:async q=>{
+  window.saveCount=0;window.hass={connection:{},user:{id:'test-admin',is_admin:true},language:'en',locale:{language:'en'},config:{time_zone:'UTC'},states:{'input_number.day_a':{state:'2.0',attributes:{}},'input_number.day_b':{state:'4.0',attributes:{}},'sensor.power':{state:'100',attributes:{friendly_name:'Power',unit_of_measurement:'W'}},'sensor.solar':{state:'400',attributes:{friendly_name:'Solar',unit_of_measurement:'W'}}},callWS:async q=>{
    if(q.type==='lovelace/dashboards/list')return [{title:'Energy',url_path:'energy',mode:'storage'}];
    if(q.type==='lovelace/config')return q.url_path==='energy'?structuredClone(window.dashboard):{views:[]};
    if(q.type==='lovelace/config/save'){window.dashboard=structuredClone(q.config);window.saveCount++;return {};}
@@ -75,6 +76,22 @@ let browser;try{
  await save.click();
  await page.waitForFunction(()=>window.saveCount===4&&window.dashboard.views[0].cards[3].card.type==='custom:palacharts-card');
  assert.equal(await page.evaluate(()=>window.dashboard.views[0].cards[3].card.graph_span),String.fromCharCode(36)+'{span}');
+ await studio.getByRole('button',{name:'My charts',exact:true}).click();
+ await studio.locator('.item').filter({hasText:'Helper day comparison'}).getByRole('button',{name:'Convert',exact:true}).click();
+ await page.waitForFunction(()=>window.studio.active?.previewReady);
+ const direct=studio.getByRole('button',{name:'Convert preserving variables',exact:true});
+ assert.equal(await direct.isEnabled(),true);
+ assert.equal(await studio.getByRole('textbox',{name:'header.title preview'}).inputValue(),'-2d');
+ assert.equal(await studio.getByRole('textbox',{name:'series.0.offset preview'}).inputValue(),'-2.0d');
+ assert.equal(await studio.getByRole('textbox',{name:'series.1.offset preview'}).inputValue(),'-4.0d');
+ const original=await page.evaluate(()=>structuredClone(window.dashboard.views[0].cards[4]));
+ await checkFields();
+ await direct.click();
+ await page.waitForFunction(()=>window.saveCount===5&&window.dashboard.views[0].cards[4].card.type==='custom:palacharts-card');
+ const after=await page.evaluate(()=>window.dashboard.views[0].cards[4]);
+ assert.deepEqual(after.entities,original.entities);
+ assert.equal(after.card.header.title,original.card.header.title);
+ assert.deepEqual(after.card.series.map(s=>s.offset),original.card.series.map(s=>s.offset));
  await studio.getByRole('button',{name:'Backup & restore',exact:true}).click();await checkFields();
  await studio.getByRole('button',{name:'My charts',exact:true}).click();await checkFields();
  await studio.getByRole('button',{name:'Design Studio',exact:true}).click();

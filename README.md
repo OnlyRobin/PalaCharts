@@ -4,7 +4,11 @@
 
 **Open-source charts and central chart management for Home Assistant.** Powered by Apache ECharts; no ApexCharts.js dependency or paid ApexCharts OEM licence. MIT project licence; dependency notices are included.
 
-**Test release / testversie: v0.1.0-rc.27.** No stable release or official catalog approval yet.
+**Test release / testversie: v0.1.0-rc.28.** No stable release or official catalog approval yet.
+
+## RC.28 — Smart template migration
+
+Studio recognizes literal negative day-offset expressions using input_number states (including the parseInt title pattern) inside existing config-template-card wrappers. Current helper values are loaded for preview on opening; refresh them with the helper refresh button. When every expression is recognized, review the graph and use Convert preserving variables. The confirmation saves the original expressions, not the sample values. Unknown expressions and unavailable helpers require manual sample values and explicit review. Batch migration remains blocked for dynamic cards. No arbitrary JavaScript is evaluated. Dutch template migration messages are provided; technical option paths remain visible for troubleshooting.
 
 ## RC.27 — Monthly chart migration
 
@@ -64,7 +68,7 @@ Studio, converter and inventory now use release-specific module URLs. The Studio
 
 1. Maak een Home Assistant-back-up. Ga naar **Instellingen → Marketplace**.
 2. Open het menu met drie puntjes → aangepaste repositories. Voeg `https://github.com/OnlyRobin/PalaCharts` toe als **Integratie**, niet als Dashboard. Dit is een aangepaste repository, geen officiële catalogusvermelding.
-3. Kies **PalaCharts Studio**. Gebruik indien nodig **Andere versie installeren** en selecteer **v0.1.0-rc.27**. Voor toekomstige testupdates: schakel bij het Marketplace-apparaat de entiteit Pre-release in en zet deze aan.
+3. Kies **PalaCharts Studio**. Gebruik indien nodig **Andere versie installeren** en selecteer **v0.1.0-rc.28**. Voor toekomstige testupdates: schakel bij het Marketplace-apparaat de entiteit Pre-release in en zet deze aan.
 4. Installeer en herstart Home Assistant als daarom wordt gevraagd. Voeg via **Instellingen → Apparaten & diensten → Integratie toevoegen** PalaCharts Studio toe als die nog niet bestaat. Een bestaande configuratie-entry blijft behouden.
 5. Vernieuw de browser. Open **PalaCharts** in de zijbalk of de integratie-instellingen. De integratie bevat de kaart, het beheerpanel en alle iconen. Bij UI-beheerde dashboardresources wordt de kaartmodule automatisch geregistreerd.
 
