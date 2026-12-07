@@ -1,5 +1,7 @@
 {
-  "name": "PalaCharts Card",
-  "filename": "palacharts-card.js",
+  "name": "PalaCharts Studio",
+  "homeassistant": "2026.11.0",
+  "zip_release": true,
+  "filename": "palacharts-integration.zip",
   "render_readme": true
 }
