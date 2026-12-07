@@ -25,3 +25,11 @@ export function useDataScale(c,axisIndex){
  const series=c.series.filter(s=>s.show?.in_chart!==false&&Math.max(s.yaxis_id?axes.findIndex(x=>x.id===s.yaxis_id):0,0)===axisIndex);
  return series.length>0&&series.every(s=>effectiveType(c,s)!=='column');
 }
+
+export function axisLimit(value,side,align){
+ if(Number.isFinite(value))return value;
+ const soft=typeof value==='string'&&/^~[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value);
+ const relative=typeof value==='string'&&/^\|[+-](?:\d+(?:\.\d*)?|\.\d+)\|$/.test(value);
+ if(!soft&&!relative&&!(Number.isFinite(align)&&align>0))return undefined;
+ return extent=>{const base=extent[side];if(!Number.isFinite(base))return undefined;let n=soft?(side==='min'?Math.min(base,Number(value.slice(1))):Math.max(base,Number(value.slice(1)))):relative?base+Number(value.slice(1,-1)):base;if(Number.isFinite(align)&&align>0)n=(side==='min'?Math.floor(n/align):Math.ceil(n/align))*align;return Number.isFinite(n)?n:undefined;};
+}

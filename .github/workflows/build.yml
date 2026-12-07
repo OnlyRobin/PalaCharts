@@ -86,7 +86,7 @@ jobs:
           gh release create "$TAG" release/palacharts-card.js release/THIRD_PARTY_NOTICES.txt release/palacharts-studio.zip release/palacharts-integration.zip \
             --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "PalaCharts Studio $TAG (test release)" \
-            --notes "RC.22: browser smoke-test release gate, bundled card version checks, queue timeout, stable/RC snapshot separation and final release checklist. Includes all RC.19–21 enhancements. Mock HA browser tests and CI passed; actual Home Assistant installation, upgrade and data parity still require verification."
+            --notes "RC.23: dynamic template preview and guarded individual conversion, native Y-axis bounds and legacy single-axis translation, known forecast generator and negative transform mapping, brush slider approximation and reference-line mapping. Unknown data logic remains blocked. Mock HA tests; live dashboard verification required."
 
   marketplace-test-snapshot:
     concurrency:

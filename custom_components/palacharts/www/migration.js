@@ -1,21 +1,74 @@
 // Explicit data-only conversion. Never evaluate legacy JavaScript.
-import {clone,INVENTORY_VERSION} from './inventory.js?v=0.1.0-rc.22';
-export const MIGRATION_VERSION='0.1.0-rc.22';
+import {clone,INVENTORY_VERSION} from './inventory.js?v=0.1.0-rc.23';
+export const MIGRATION_VERSION='0.1.0-rc.23';
 if(INVENTORY_VERSION!==MIGRATION_VERSION)throw Error('PalaCharts inventory version mismatch; refresh the browser');
 const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const pick=(x,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(x??{},k)).map(k=>[k,clone(x[k])]));
 const rootKeys=['header','graph_span','span','update_interval','chart_type','stacked','locale','hours_12','color_list','show','now','yaxis','grid_options','layout_options','visibility','view_layout','card_mod','height','appearance','zoom','toolbar','display_mode','performance_mode','animation','zoom_initial_span'];
 const seriesKeys=['entity','name','color','type','curve','unit','float_precision','stroke_width','opacity','attribute','offset','time_delta','invert','extend_to','fill_raw','group_by','statistics','yaxis_id','show','color_threshold','annotations','value_map','attribute_points','min','max','symbol_size','bar_width','line_style','show_points','connect_nulls','gradient','bar_aggregation'];
 const funcs=['raw','avg','sum','min','max','first','last','diff','delta','median'];
-export function convertApex(source,{popup=false}={}){
+
+// Translate a small allowlist of declarative equivalents, never evaluate JS.
+const numericLiteral=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+export function axisBound(v){if(v==null||v==='auto')return undefined;if(typeof v==='number'&&Number.isFinite(v))return v;if(typeof v==='string'){const s=v.trim();if(numericLiteral.test(s)&&Number.isFinite(Number(s)))return Number(s);if(/^~[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)&&Number.isFinite(Number(s.slice(1))))return s;if(/^\|[+-](?:\d+(?:\.\d*)?|\.\d+)\|$/.test(s)&&Number.isFinite(Number(s.slice(1,-1))))return s;}throw Error('Unsupported axis bound');}
+function mapAxis(a,p,block,warn,root=true){
+ if(!isObj(a)){block(p);return {};}
+ const v=pick(a,['id','name','opposite','show','decimals','interval','label_prefix','value_labels']);
+ for(const k of ['min','max'])try{const n=axisBound(a[k]);if(n!==undefined)v[k]=n;}catch{block(p+'.'+k);}
+ if(Number.isFinite(v.min)&&Number.isFinite(v.max)&&v.min>=v.max)block(p+'.range');
+ const x=root?a.apex_config??{}:a;
+ if(x.title?.text!=null&&typeof x.title.text==='string')v.name??=x.title.text;
+ if(Number.isInteger(x.decimalsInFloat))v.decimals??=x.decimalsInFloat;
+ if(Number.isInteger(x.tickAmount)&&x.tickAmount>0&&x.tickAmount<=30)v.split_number=x.tickAmount;
+ if(x.labels?.show===false)v.show_labels=false;
+ if(Number.isFinite(a.align_to)&&a.align_to>0)v.align_to=a.align_to;
+ const keys=new Set(['id','name','min','max','opposite','show','decimals','interval','label_prefix','value_labels','decimalsInFloat','title','tickAmount','labels','align_to','apex_config','seriesName']);
+ for(const [k,val] of Object.entries(a)){if(!keys.has(k)){if(['logarithmic','reversed'].includes(k)&&val===true||k==='logBase')block(p+'.'+k);else warn(p+'.'+k);}}
+ if(root)for(const k of Object.keys(x))if(!['title','tickAmount','labels','decimalsInFloat'].includes(k)){if(['logarithmic','reversed'].includes(k)&&x[k]===true||k==='logBase')block(p+'.apex_config.'+k);else warn(p+'.apex_config.'+k);}
+ if(x.labels)for(const k of Object.keys(x.labels))if(k!=='show')warn(p+'.labels.'+k);
+ if(x.title)for(const k of Object.keys(x.title))if(k!=='text')warn(p+'.title.'+k);
+ return v;
+}
+function knownGenerator(code){
+ if(typeof code!=='string')return null;
+ const compact=code.replace(/\s+/g,'');
+ // Exact weather-generator shape used by Buienalarm/Buienradar; no partial match.
+ const m=/^constrows=entity\?\.attributes\?\.([A-Za-z_]\w*)(?:\?\.([A-Za-z_]\w*))?;if\(!Array\.isArray\(rows\)\)return\[\];constnow=Date\.now\(\);constmax=now\+(\d+)\*3600000;returnrows\.map\(x=>\[Date\.parse\(x\?\.([A-Za-z_]\w*)\),Number\(x\?\.([A-Za-z_]\w*)\)\]\)\.filter\(\(\[t,y\]\)=>Number\.isFinite\(t\)&&Number\.isFinite\(y\)&&y>=0&&t>=now&&t<=max\)\.sort\(\(a,b\)=>a\[0\]-b\[0\]\)\.slice\(0,(\d+)\);?$/.exec(compact);
+ if(!m||Number(m[3])<1||Number(m[3])>48||Number(m[6])<1||Number(m[6])>1000)return null;
+ return {attribute:m[1],...(m[2]?{path:[m[2]]}:{}),time_key:m[4],value_key:m[5],time_format:'date',nonnegative:true,future_hours:Number(m[3]),limit:Number(m[6])};
+}
+export function templateFields(value,path=[]){
+ if(typeof value==='string'&&value.includes('${'))return [{path,expression:value}];
+ if(!value||typeof value!=='object')return [];
+ return Object.entries(value).flatMap(([k,v])=>templateFields(v,[...path,Array.isArray(value)?Number(k):k]));
+}
+export function templateExample(field){
+ const k=field.path.at(-1);
+ return k==='graph_span'?'24h':k==='offset'||k==='time_delta'?'0d':k==='update_interval'?'1m':k==='title'?'Voorbeeld / Preview':'';
+}
+export function previewConfig(config,values={}){
+ const next=clone(config);
+ for(const field of templateFields(config)){
+  const key=JSON.stringify(field.path),value=Object.hasOwn(values,key)?values[key]:templateExample(field);
+  if(!value)throw Error('Preview value required: '+field.path.join('.'));
+  if(String(value).includes('${'))throw Error('Unresolved preview variable: '+field.path.join('.'));
+  let obj=next;for(const k of field.path.slice(0,-1)){if(['__proto__','prototype','constructor'].includes(k))throw Error('Invalid template path');obj=obj[k];}
+  const k=field.path.at(-1);if(['__proto__','prototype','constructor'].includes(k))throw Error('Invalid template path');
+  obj[k]=value;
+ }
+ return next;
+}
+
+export function convertApex(source,{popup=false,templateContext=false}={}){
  if(source?.type!=='custom:apexcharts-card')throw Error('Expected ApexCharts configuration');
  const warnings=[],blockers=[],warn=p=>warnings.push(p),block=p=>blockers.push(p);
  const out={type:'custom:palacharts-card',...pick(source,rootKeys)};
  for(const k of Object.keys(source))if(!['type','series','all_series_config','apex_config',...rootKeys].includes(k)){
-   if(['config_templates','brush','transform','data_generator'].includes(k))block(k);else if(!['cache','experimental'].includes(k))warn(k);
+   if(['config_templates','transform','data_generator'].includes(k))block(k);else if(!['cache','experimental'].includes(k))warn(k);
  }
- if(isObj(source.experimental)){for(const [k,v] of Object.entries(source.experimental))if(v&&k!=='color_threshold'){if(k==='brush')block('experimental.'+k);else warn('experimental.'+k);}}else if(source.experimental!=null)warn('experimental');
+ if(isObj(source.experimental)){for(const [k,v] of Object.entries(source.experimental))if(v&&k!=='color_threshold'){warn('experimental.'+k);}}else if(source.experimental!=null)warn('experimental');
  if(popup)out.display_mode??='popup';
+ if(source.brush||source.experimental?.brush){out.zoom=true;out.appearance??={};out.appearance.zoom_style='slider';if(typeof source.brush?.selection_span==='string'&&/^\d+(?:\.\d+)?[smhdw]$/.test(source.brush.selection_span)&&parseFloat(source.brush.selection_span)>0)out.zoom_initial_span??=source.brush.selection_span;warn('brush: replaced by PalaCharts zoom slider (review selection and appearance)');}
  if(!['line','scatter','pie','donut','radialBar'].includes(out.chart_type??'line')){block('chart_type');delete out.chart_type;}
  const defaults=isObj(source.all_series_config)?source.all_series_config:{};
  if(source.all_series_config!=null&&!isObj(source.all_series_config))block('all_series_config');
@@ -26,7 +79,10 @@ export function convertApex(source,{popup=false}={}){
   const pre='series['+i+'].',v=pick(s,seriesKeys);
   if(typeof s.entity!=='string'||!s.entity.includes('.'))block(pre+'entity');
   for(const k of Object.keys(s))if(!seriesKeys.includes(k)){
-   if(['transform','data_generator','type','statistics','attribute','group_by','config_templates','offset','time_delta'].includes(k))block(pre+k);
+   if(k==='transform'){
+    if(typeof s.transform==='string'&&/^\s*return\s+(?:-\s*(?:Number\(\s*x\s*\)|x)|(?:Number\(\s*x\s*\)|x)\s*\*\s*-\s*1|\(\s*(?:Number\(\s*x\s*\)|x)\s*\)\s*\*\s*-\s*1)\s*;?\s*$/.test(s.transform)&&!s.statistics&&!s.attribute_points&&!s.data_generator&&!s.value_map){v.invert=!s.invert;warn(pre+'transform: converted to invert; review missing values');}else block(pre+k);
+   }else if(k==='data_generator'){const g=knownGenerator(s.data_generator);if(g&&!s.attribute_points&&!s.statistics&&!s.transform&&!s.value_map){v.attribute_points=g;warn(pre+'data_generator: recognized forecast mapping; missing rain values remain gaps');}else block(pre+k);
+   }else if(['type','statistics','attribute','group_by','config_templates','offset','time_delta'].includes(k))block(pre+k);
    else warn(pre+k);
   }
   if(!['line','area','column'].includes(v.type??'line')){block(pre+'type');delete v.type;}
@@ -39,13 +95,18 @@ export function convertApex(source,{popup=false}={}){
   if(v.group_by?.fill!=null&&!['null','last','zero'].includes(v.group_by.fill))block(pre+'group_by.fill');
   return v;
  });
- if(out.yaxis!=null){if(!Array.isArray(out.yaxis)){block('yaxis');delete out.yaxis;}else out.yaxis=out.yaxis.map((a,i)=>{
-   const keys=['id','name','min','max','opposite','show','decimals','interval','label_prefix','value_labels'];const v=pick(a,keys);
-   for(const k of Object.keys(a??{}))if(!keys.includes(k)){if(k==='decimalsInFloat')v.decimals=a[k];else if(k==='apex_config'){const x=a[k];if(x?.title?.text!=null)v.name=x.title.text;if(x?.tickAmount!=null)warn('yaxis['+i+'].apex_config.tickAmount');for(const j of Object.keys(x??{}))if(!['title','tickAmount'].includes(j))warn('yaxis['+i+'].apex_config.'+j);}else warn('yaxis['+i+'].'+k);}
-   for(const k of ['min','max'])if(v[k]!=null&&typeof v[k]!=='number'){block('yaxis['+i+'].'+k);delete v[k];}return v;});}
+ if(out.yaxis!=null){if(!Array.isArray(out.yaxis)){block('yaxis');delete out.yaxis;}else out.yaxis=out.yaxis.map((a,i)=>mapAxis(a,'yaxis['+i+']',block,warn));}
+ const rawAxis=source.apex_config?.yaxis;
+ if(rawAxis!=null){
+  if(source.yaxis!=null)warn('apex_config.yaxis: overridden by root yaxis');
+  else {const list=Array.isArray(rawAxis)?rawAxis:[rawAxis];if(!list.length)block('apex_config.yaxis');else if(list.length===1){out.yaxis=[mapAxis(list[0],'apex_config.yaxis',block,warn,false)];if(list[0]?.seriesName!=null)warn('apex_config.yaxis.seriesName: single axis');}
+  else {const mappings=list.map((axis,i)=>{const names=Array.isArray(axis?.seriesName)?axis.seriesName:[axis?.seriesName];return names.every(n=>typeof n==='string')?out.series.flatMap((s,j)=>names.includes(s.name??s.entity)?[j]:[]):[];});
+   const flat=mappings.flat();if(flat.length!==out.series.length||new Set(flat).size!==flat.length||mappings.some(x=>!x.length))block('apex_config.yaxis: ambiguous multiple axes');else{out.yaxis=list.map((a,i)=>({...mapAxis(a,'apex_config.yaxis['+i+']',block,warn,false),id:'apex-axis-'+i}));mappings.forEach((ids,i)=>ids.forEach(j=>out.series[j].yaxis_id=out.yaxis[i].id));}
+  }}
+ }
  for(const [i,s] of out.series.entries())if(s.yaxis_id&&!out.yaxis?.some(a=>a.id===s.yaxis_id))block('series['+i+'].yaxis_id');
  const a=source.apex_config??{},supported={chart:['height','animations','toolbar','zoom'],legend:['show','position','showForSingleSeries'],stroke:['width','curve'],tooltip:['enabled'],xaxis:['labels'],grid:['show'],dataLabels:['enabled']};
- for(const [k,v] of Object.entries(a)){if(!supported[k]){( ['annotations','yaxis','series'].includes(k)?block:warn)('apex_config.'+k);continue;}for(const [sub,val] of Object.entries(v??{})){if(!supported[k].includes(sub)){warn('apex_config.'+k+'.'+sub);continue;}if(isObj(val))for(const n of Object.keys(val))if(!['show','enabled'].includes(n))warn('apex_config.'+k+'.'+sub+'.'+n);}}
+ for(const [k,v] of Object.entries(a)){if(!supported[k]){if(k==='yaxis'||k==='annotations')continue;(['series'].includes(k)?block:warn)('apex_config.'+k);continue;}for(const [sub,val] of Object.entries(v??{})){if(!supported[k].includes(sub)){warn('apex_config.'+k+'.'+sub);continue;}if(isObj(val))for(const n of Object.keys(val))if(!['show','enabled'].includes(n))warn('apex_config.'+k+'.'+sub+'.'+n);}}
  if(a.chart?.stackType==='100%')block('apex_config.chart.stackType');
  if(a.plotOptions?.bar?.horizontal===true)warn('apex_config.plotOptions.bar.horizontal');
  if(a.chart?.height!=null)out.height??=a.chart.height;
@@ -60,6 +121,16 @@ export function convertApex(source,{popup=false}={}){
  if(typeof a.grid?.show==='boolean')out.appearance.grid??=a.grid.show;
  if(typeof a.xaxis?.labels?.show==='boolean')out.appearance.x_labels??=a.xaxis.labels.show;
  out.series.forEach((s,i)=>{const at=v=>Array.isArray(v)?v[i]:v;s.stroke_width??=at(a.stroke?.width);s.curve??=at(a.stroke?.curve);if(a.dataLabels?.enabled===true)s.show={...s.show,datalabels:s.show?.datalabels??true};if(s.type==='column')s.bar_aggregation??='raw';const opacity=at(a.fill?.opacity);if(typeof opacity==='number'&&opacity>=0&&opacity<=1)s.opacity??=opacity;const fill=at(a.fill?.type);if(fill==='gradient')s.gradient??=true;else if(fill==='solid')s.gradient??=false;});
+ if(a.annotations!=null){const ann=a.annotations;if(!isObj(ann))block('apex_config.annotations');else{
+  for(const [k,rows] of Object.entries(ann))if(k!=='yaxis'&&(!Array.isArray(rows)||rows.length))block('apex_config.annotations.'+k);
+  if(ann.yaxis!=null&&!Array.isArray(ann.yaxis))block('apex_config.annotations.yaxis');
+  for(const [i,r] of (Array.isArray(ann.yaxis)?ann.yaxis:[]).entries()){
+   const p='apex_config.annotations.yaxis['+i+']',axis=r?.yAxisIndex??0,axes=out.yaxis?.length?out.yaxis:[{}];const target=out.series.find(s=>s.show?.in_chart!==false&&(s.yaxis_id?axes.findIndex(x=>x.id===s.yaxis_id):0)===axis);
+   if(!isObj(r)||!Number.isFinite(r.y)||r.y2!=null||!target||r.seriesIndex!=null){block(p);continue;}
+   target.annotations??=[];target.annotations.push({value:r.y,label:String(r.label?.text??r.y),color:r.borderColor??'#e8a34c',style:r.strokeDashArray===0?'solid':'dashed',label_position:r.label?.position==='left'?'left':'right'});warn(p+': reference line style approximated');
+  }
+ }}
+ const dynamic=templateFields(out);for(const field of dynamic){const p=field.path.join('.');if(templateContext)warn(p+': dynamic template preserved; preview value only');else block(p+': dynamic template requires individual preview in its wrapper');}
  if(out.header)for(const k of Object.keys(out.header))if(!['show','title','show_states','colorize_states','show_logo'].includes(k))warn('header.'+k);
  if(source.now?.show!=null&&typeof source.now.show!=='boolean')block('now.show');
  // JSON clone removes undefined and keeps the original entirely unchanged.
