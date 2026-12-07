@@ -1,14 +1,18 @@
 # PalaCharts Studio v1.0.0 — Stable
 
 > [!CAUTION]
-> **ALTIJD EERST EEN VOLLEDIGE HOME ASSISTANT-BACK-UP MAKEN.** Maak en download een volledige back-up vóór installatie, updates, conversies en wijzigingen aan dashboards. Exporteer ook de originele grafiek en dashboardconfiguratie voordat je converteert. Controleer of je de back-up kunt terugzetten. Een Studio-herstelbestand vervangt geen volledige Home Assistant-back-up.
+> 🔴 **ALTIJD EERST EEN VOLLEDIGE HOME ASSISTANT-BACK-UP MAKEN!**
+> Maak en download een volledige back-up vóór installatie, updates, conversies en dashboardwijzigingen. Controleer of je deze kunt terugzetten. Een Studio-herstelbestand vervangt geen volledige Home Assistant-back-up.
 >
-> **ALWAYS MAKE A FULL HOME ASSISTANT BACKUP FIRST.** Create and download a full backup before installation, updates, conversions or dashboard changes. Export the original chart and dashboard configuration before migrating. Verify that the backup can be restored. A Studio recovery file is not a substitute for a full Home Assistant backup.
+> 🔴 **ALWAYS MAKE A FULL HOME ASSISTANT BACKUP FIRST!**
+> Create and download a full backup before installing, updating, migrating or editing dashboards. Verify that it can be restored. A Studio recovery file is not a substitute for a full Home Assistant backup.
 
-First stable release, based on the owner-tested RC.28. Includes the independent Apache ECharts engine, central Studio, chart Customizer, nested pop-ups, reviewed single/batch migration, backup and guarded recovery, dynamic template previews and local branding.
+First stable release, based on the owner-tested RC.28.
 
-- Install via Home Assistant Marketplace as a custom **Integration**: `OnlyRobin/PalaCharts`. Home Assistant 2026.11.0+.
-- Existing PalaCharts cards keep their type and settings. Restart Home Assistant and refresh the browser after updating.
-- Keep ApexCharts installed until all conversions and values are verified. Unsupported JavaScript remains blocked; some styling differs. YAML dashboards are export-only in Studio.
-- Full automated tests (including mock HA Chromium and ZIP validation) gate publication; broader live testing remains outstanding. No official Marketplace catalog approval is claimed.
-- Issues: https://github.com/OnlyRobin/PalaCharts/issues — include version and redacted diagnostics, never credentials.
+**Highlights:** independent Apache ECharts engine, central Studio and visual Customizer, nested pop-ups, reviewed single/batch migration, dynamic template previews, backup and guarded recovery.
+
+**Install or update:** Home Assistant 2026.11.0+, Marketplace → add `OnlyRobin/PalaCharts` as an Integration. Existing PalaCharts card configurations remain compatible. Restart if requested and refresh the browser.
+
+**Important:** verify migrated values and units before removing ApexCharts. Unsupported JavaScript remains blocked; YAML dashboards are export-only. Wider live compatibility testing remains outstanding. This is a custom repository, not an official catalog listing.
+
+[Installation guide](https://github.com/OnlyRobin/PalaCharts#installatie--installation--marketplace) · [Full changelog](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/changelog.md) · [Report an issue](https://github.com/OnlyRobin/PalaCharts/issues)

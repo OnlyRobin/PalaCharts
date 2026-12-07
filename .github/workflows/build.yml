@@ -12,6 +12,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Verify canonical README matches main
+        run: |
+          git fetch --depth=1 origin main
+          git show FETCH_HEAD:README.md | cmp - README.md
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -138,7 +142,7 @@ jobs:
           if [[ "$HEAD" != "$GITHUB_SHA" ]]; then exit 0; fi
           test -s preview-artifact/palacharts-card.js
           cp preview-artifact/palacharts-card.js preview-artifact/THIRD_PARTY_NOTICES.txt marketplace-main/
-          cp hacs.json README.md marketplace-main/
+          cp hacs.json marketplace-main/
           mkdir -p marketplace-main/docs
           cp docs/configuration-history.md docs/roadmap.md docs/release-checklist.md marketplace-main/docs/
           mkdir -p marketplace-main/custom_components/palacharts
@@ -148,14 +152,14 @@ jobs:
           cd marketplace-main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json README.md docs/configuration-history.md docs/roadmap.md docs/release-checklist.md brand/icon.png custom_components/palacharts
+          git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json docs/configuration-history.md docs/roadmap.md docs/release-checklist.md brand/icon.png custom_components/palacharts
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Publish $VERSION test snapshot for Marketplace (not stable)"
           git push origin HEAD:main
 
   stable-release:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/stable'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/stable'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -203,7 +207,7 @@ jobs:
           test "$VERSION" = "1.0.0"
           test "$(git ls-remote origin "refs/tags/v$VERSION" | cut -f1)" = "$GITHUB_SHA"
           cp release/palacharts-card.js release/THIRD_PARTY_NOTICES.txt marketplace-main/
-          cp hacs.json README.md LICENSE marketplace-main/
+          cp hacs.json LICENSE marketplace-main/
           mkdir -p marketplace-main/docs marketplace-main/custom_components/palacharts marketplace-main/brand
           cp docs/*.md marketplace-main/docs/
           unzip -o release/palacharts-integration.zip -d marketplace-main/custom_components/palacharts
@@ -211,7 +215,7 @@ jobs:
           cd marketplace-main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json README.md LICENSE docs brand/icon.png custom_components/palacharts
+          git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json LICENSE docs brand/icon.png custom_components/palacharts
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Publish v$VERSION stable Marketplace snapshot"
           git push origin HEAD:main
