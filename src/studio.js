@@ -22,19 +22,19 @@ export function resolveAnnotations(s,hass){
  return {...s,annotations:(Array.isArray(s.annotations)?s.annotations:[]).map(a=>({...a,value:a.entity?number(states[a.entity]?.state):a.value,label:a.label_entity?(states[a.label_entity]?.state??a.label):a.label,color:a.color_entity?(states[a.color_entity]?.state??a.color):a.color}))};
 }
 export function annotationOptions(s,axis={},theme={}){
- const rules=(Array.isArray(s.annotations)?s.annotations:[]).filter(a=>Number.isFinite(a?.value));
+ const rules=(Array.isArray(s.annotations)?s.annotations:[]).filter(a=>Number.isFinite(a?.value)&&(!a.below_axis_max||Number.isFinite(axis.max)&&a.value<axis.max));
  const data=rules.filter(a=>!(Number.isFinite(axis.min)&&a.value<axis.min)&&!(Number.isFinite(axis.max)&&a.value>axis.max)).map(a=>{
    const color=validColor(a.color)?a.color:'#e8a34c';
    const bottom=Number.isFinite(axis.min)&&a.value===axis.min;
    const top=Number.isFinite(axis.max)&&a.value===axis.max;
    const side=a.label_position==='left'?'Start':a.label_position==='center'?'Middle':'End';
    const vertical=top?'Bottom':bottom?'Top':['above','top'].includes(a.label_side)?'Top':'Bottom';
-   return {name:String(a.label??a.value).slice(0,100),yAxis:a.value,lineStyle:{color,type:['solid','dotted','dashed'].includes(a.style)?a.style:'dashed',width:1.5},label:{show:a.show_label!==false,position:'inside'+side+vertical,distance:5,color,backgroundColor:theme.bg??'#222222',padding:[3,6],borderRadius:4,fontSize:11,textBorderWidth:0,overflow:'truncate',width:Math.max(30,Math.min(String(a.label??a.value).length*6.5+8,150,(theme.width??400)*.35)),formatter:p=>String(p.name??'').replace(/[{}|\r\n]/g,' ')}};
+   return {name:String(a.label??a.value).slice(0,100),yAxis:a.value,lineStyle:{color,type:['solid','dotted','dashed'].includes(a.style)?a.style:'dashed',width:1.5},label:{show:a.show_label!==false,position:'inside'+side+vertical,distance:5,color:validColor(a.label_color)?a.label_color:color,backgroundColor:theme.bg??'#222222',padding:[3,6],borderRadius:4,fontSize:11,textBorderWidth:0,overflow:'truncate',width:Math.max(30,Math.min(String(a.label??a.value).length*6.5+8,150,(theme.width??400)*.35)),formatter:p=>String(p.name??'').replace(/[{}|\r\n]/g,' ')}};
  });
  return data.length?{silent:true,symbol:['none','none'],animation:false,data}:undefined;
 }
 export function annotationWarnings(s,axis,nl){
- return (Array.isArray(s.annotations)?s.annotations:[]).filter(a=>Number.isFinite(a?.value)&&((Number.isFinite(axis.min)&&a.value<axis.min)||(Number.isFinite(axis.max)&&a.value>axis.max))).map(a=>String(a.label??a.value)+(nl?' — buiten het ingestelde Y-asbereik':' — outside configured Y-axis range'));
+ return (Array.isArray(s.annotations)?s.annotations:[]).filter(a=>!a.below_axis_max&&Number.isFinite(a?.value)&&((Number.isFinite(axis.min)&&a.value<axis.min)||(Number.isFinite(axis.max)&&a.value>axis.max))).map(a=>String(a.label??a.value)+(nl?' — buiten het ingestelde Y-asbereik':' — outside configured Y-axis range'));
 }
 export function axisNameOptions(axis,muted,size){return {name:axis.name??'',nameLocation:'end',nameGap:8,nameTextStyle:{color:muted,fontSize:size,align:axis.opposite?'right':'left',verticalAlign:'bottom',overflow:'truncate',width:120}};}
 export function axisSpace(axes){
@@ -62,7 +62,7 @@ export function removeAxis(c,i){return canRemoveAxis(c,i)?axesFor(c).filter((_,j
 export function dataSignature(c){
  // Only card appearance and header are ignored. Everything affecting data remains part of the key.
  const {appearance,header,yaxis,series,all_series_config,...rest}=c;
- const keys=['entity','attribute','attribute_points','statistics','group_by','offset','time_delta','fill_raw','invert','extend_to','data_generator','transform','value_map','type'];
+ const keys=['entity','attribute','attribute_points','statistics','group_by','offset','time_delta','fill_raw','invert','extend_to','data_generator','transform','value_map','value_transform','type'];
  return JSON.stringify([rest,(series??[]).map(raw=>{const s={...all_series_config,...(typeof raw==='string'?{entity:raw}:raw)};return keys.map(k=>s[k]);})]);
 }
 export function presetKey(hass){const id=hass?.user?.id;return typeof id==='string'&&id?'palacharts:appearance:v1:'+id:null;}

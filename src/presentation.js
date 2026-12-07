@@ -26,6 +26,13 @@ export function useDataScale(c,axisIndex){
  return series.length>0&&series.every(s=>effectiveType(c,s)!=='column');
 }
 
+export function forecastAxisMaximum(axis,points){
+ if(axis?.max_mode!=='round_half_plus_half'||Number.isFinite(axis.max))return axis?.max;
+ let max=null;
+ for(const p of points)if(Number.isFinite(p?.[1]))max=max===null?p[1]:Math.max(max,p[1]);
+ const rounded=Math.round(Math.max(0,max??0)*2)/2+.5;
+ return Math.max(rounded,Number.isFinite(axis.min)?axis.min+.5:.5);
+}
 export function axisLimit(value,side,align){
  if(Number.isFinite(value))return value;
  const soft=typeof value==='string'&&/^~[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value);

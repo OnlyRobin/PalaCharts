@@ -86,7 +86,7 @@ jobs:
           gh release create "$TAG" release/palacharts-card.js release/THIRD_PARTY_NOTICES.txt release/palacharts-studio.zip release/palacharts-integration.zip \
             --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "PalaCharts Studio $TAG (test release)" \
-            --notes "RC.25: raw header states, entity-driven reference lines, legacy annotation placement warning, safe fixed-decimal axis formatters and legacy zoom/toolbar. Existing migration safety retained. Mock HA tests; live dashboard verification required."
+            --notes "RC.26: legacy forecast attribute mappings, rounded rain axis, conditional reference lines, safe energy transform, state reference templates and individual template migration guidance. No arbitrary JavaScript. Mock HA tests; live dashboard verification required."
 
   marketplace-test-snapshot:
     concurrency:

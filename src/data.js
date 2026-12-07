@@ -40,7 +40,7 @@ export async function fetchBatch(hass,series,start,end,now=Date.now()){
     const s=series[i];
     try{
       if(s.data_generator||s.transform)throw Error('JavaScript generator/transform is not supported. Use attribute_points for structured data.');
-      if(s.attribute_points){result[i]=finish(i,attributePoints(hass,s));continue;}
+      if(s.attribute_points){result[i]=finish(i,attributePoints(hass,s,now));continue;}
       const [from,to]=requestRange(s,start,end);
       const q={type:s.statistics?'recorder/statistics_during_period':'history/history_during_period',start_time:new Date(from).toISOString(),end_time:new Date(to).toISOString()};
       if(s.statistics){q.period=s.statistics.period??'hour';q.types=[s.statistics.type??'mean'];}

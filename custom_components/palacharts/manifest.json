@@ -1,7 +1,7 @@
 {
   "domain": "palacharts",
   "name": "PalaCharts Studio",
-  "version": "0.1.0-rc.25",
+  "version": "0.1.0-rc.26",
   "config_flow": true,
   "documentation": "https://github.com/OnlyRobin/PalaCharts",
   "issue_tracker": "https://github.com/OnlyRobin/PalaCharts/issues",
