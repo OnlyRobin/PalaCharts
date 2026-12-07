@@ -1,4 +1,4 @@
-export const VERSION = '0.1.0-rc.24';
+export const VERSION = '0.1.0-rc.25';
 const units={ms:1,millisecond:1,milliseconds:1,s:1000,sec:1000,second:1000,seconds:1000,m:60000,min:60000,minute:60000,minutes:60000,h:3600000,hr:3600000,hour:3600000,hours:3600000,d:86400000,day:86400000,days:86400000,w:604800000,week:604800000,weeks:604800000};
 export function duration(v){
   if(typeof v==='number'&&Number.isFinite(v))return v;
@@ -34,6 +34,7 @@ export function statPoints(rows,s){return (rows??[]).map(r=>[typeof r.start==='n
 function aggregate(a,fn){if(!a.length)return null;switch(fn){case 'avg':return a.reduce((x,y)=>x+y,0)/a.length;case 'sum':return a.reduce((x,y)=>x+y,0);case 'min':return a.reduce((x,y)=>Math.min(x,y));case 'max':return a.reduce((x,y)=>Math.max(x,y));case 'first':return a[0];case 'last':return a.at(-1);case 'diff':return a.at(-1)-a[0];case 'delta':return a.reduce((v,n,i)=>v+(i?Math.max(0,n-a[i-1]):0),0);case 'median':{const b=[...a].sort((x,y)=>x-y),i=Math.floor(b.length/2);return b.length%2?b[i]:(b[i-1]+b[i])/2;}default:throw Error('Unsupported group_by.func: '+fn);}}
 export function group(points,g,start,end){const fn=g?.func??'raw';if(fn==='raw')return points;const step=duration(g.duration??'1h');if(step<=0||Math.ceil((end-start)/step)>20000)throw Error('Invalid or excessively small group_by duration');const buckets=new Map();for(const [t,v] of points){if(t<start||t>=end||v===null)continue;const i=Math.floor((t-start)/step);if(!buckets.has(i))buckets.set(i,[]);buckets.get(i).push(v);}const out=[];let last=null;for(let t=start,i=0;t<end;t+=step,i++){let v=aggregate(buckets.get(i)??[],fn);if(v===null){if(g.fill==='last')v=last;else if(g.fill==='zero')v=0;}else last=v;out.push([t,v]);}return out;}
 export function seriesName(s,hass){return s.name??hass.states[s.entity]?.attributes?.friendly_name??s.entity;}
+export function headerValue(s,hass){return s.show?.in_header==='raw'?number(hass?.states?.[s.entity]?.state):current(s,hass);}
 export function current(s,hass){const v=mappedValue(s.attribute?hass.states[s.entity]?.attributes?.[s.attribute]:hass.states[s.entity]?.state,s);return v===null?null:s.invert?-v:v;}
 
 // A small explicit translation layer. Unmapped keys are reported, not silently executed.
