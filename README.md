@@ -4,7 +4,11 @@
 
 **Open-source charts and central chart management for Home Assistant.** Powered by Apache ECharts; no ApexCharts.js dependency or paid ApexCharts OEM licence. MIT project licence; dependency notices are included.
 
-**Test release / testversie: v0.1.0-rc.16.** No stable release or official catalog approval yet.
+**Test release / testversie: v0.1.0-rc.17.** No stable release or official catalog approval yet.
+
+## RC.17 — converter cache fix
+
+Studio, converter and inventory now use release-specific module URLs. The Studio header shows both the Studio and converter versions. If an old warning persists, verify both show RC.17, restart Home Assistant after updating, then refresh the browser. Styling-only `experimental.color_threshold` and `apex_config.plotOptions` do not block conversion; actual unsupported data logic still does. Existing dashboard configurations are not changed by the update.
 
 ## Nederlands — installeren via Marketplace
 
@@ -14,7 +18,7 @@
 
 1. Maak een Home Assistant-back-up. Ga naar **Instellingen → Marketplace**.
 2. Open het menu met drie puntjes → aangepaste repositories. Voeg `https://github.com/OnlyRobin/PalaCharts` toe als **Integratie**, niet als Dashboard. Dit is een aangepaste repository, geen officiële catalogusvermelding.
-3. Kies **PalaCharts Studio**. Gebruik indien nodig **Andere versie installeren** en selecteer **v0.1.0-rc.16**. Voor toekomstige testupdates: schakel bij het Marketplace-apparaat de entiteit Pre-release in en zet deze aan.
+3. Kies **PalaCharts Studio**. Gebruik indien nodig **Andere versie installeren** en selecteer **v0.1.0-rc.17**. Voor toekomstige testupdates: schakel bij het Marketplace-apparaat de entiteit Pre-release in en zet deze aan.
 4. Installeer en herstart Home Assistant als daarom wordt gevraagd. Voeg via **Instellingen → Apparaten & diensten → Integratie toevoegen** PalaCharts Studio toe als die nog niet bestaat. Een bestaande configuratie-entry blijft behouden.
 5. Vernieuw de browser. Open **PalaCharts** in de zijbalk of de integratie-instellingen. De integratie bevat de kaart, het beheerpanel en alle iconen. Bij UI-beheerde dashboardresources wordt de kaartmodule automatisch geregistreerd.
 
@@ -30,7 +34,7 @@ Voeg bij YAML-resourcebeheer zelf de module toe (voeg dit samen met bestaande co
 lovelace:
   resource_mode: yaml
   resources:
-    - url: /palacharts_studio_static/palacharts-card.js?v=0.1.0-rc.16
+    - url: /palacharts_studio_static/palacharts-card.js?v=0.1.0-rc.17
       type: module
 ```
 
@@ -55,7 +59,7 @@ Onbekende gegevensfuncties zoals willekeurige JavaScript-transforms, data genera
 
 ## English — Marketplace installation
 
-Home Assistant 2026.11+ includes Marketplace. Add `OnlyRobin/PalaCharts` as a custom **Integration** repository, select RC.16 (install another version if necessary), install, restart if requested, and add PalaCharts Studio in Devices & services if not already configured. Open its sidebar panel. Enable the Marketplace device's Pre-release entity and switch to receive future test builds. The integration ships the chart and registers the module for storage-mode resources. YAML resource mode requires the module URL shown above. If you already installed the old Dashboard listing, back up first, remove the old listing, re-add as Integration, and ensure only the new PalaCharts resource is loaded. Existing card configurations retain their type. Keep ApexCharts installed until migration is validated.
+Home Assistant 2026.11+ includes Marketplace. Add `OnlyRobin/PalaCharts` as a custom **Integration** repository, select RC.17 (install another version if necessary), install, restart if requested, and add PalaCharts Studio in Devices & services if not already configured. Open its sidebar panel. Enable the Marketplace device's Pre-release entity and switch to receive future test builds. The integration ships the chart and registers the module for storage-mode resources. YAML resource mode requires the module URL shown above. If you already installed the old Dashboard listing, back up first, remove the old listing, re-add as Integration, and ensure only the new PalaCharts resource is loaded. Existing card configurations retain their type. Keep ApexCharts installed until migration is validated.
 
 ## Example card
 

@@ -9,6 +9,19 @@ with ZipFile(sys.argv[1]) as z:
     assert required <= names, required - names
     assert all(not n.startswith("/") and ".." not in PurePosixPath(n).parts and not n.startswith("custom_components/") for n in names)
     m = json.loads(z.read("manifest.json"))
-    assert m["domain"] == "palacharts" and m["version"] == "0.1.0-rc.16"
+    assert m["domain"] == "palacharts" and m["version"] == "0.1.0-rc.17"
+    version = m["version"]
+    panel = z.read("www/studio-panel.js").decode()
+    migration = z.read("www/migration.js").decode()
+    inventory = z.read("www/inventory.js").decode()
+    setup = z.read("__init__.py").decode()
+    for module in ("inventory", "migration", "palacharts-card"):
+        assert f"./{module}.js?v={version}" in panel, module
+    assert f"./inventory.js?v={version}" in migration
+    assert f"STUDIO_VERSION='{version}'" in panel
+    assert f"MIGRATION_VERSION='{version}'" in migration
+    assert f"INVENTORY_VERSION='{version}'" in inventory
+    assert f"studio-panel.js?v={version}" in setup
+    assert f"palacharts-card.js?v={version}" in setup
     assert z.testzip() is None
 print("PASS: Marketplace integration ZIP root, assets, version and CRC")

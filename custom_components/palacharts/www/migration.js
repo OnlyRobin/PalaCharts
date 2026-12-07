@@ -1,5 +1,7 @@
 // Explicit data-only conversion. Never evaluate legacy JavaScript.
-import {clone} from './inventory.js';
+import {clone,INVENTORY_VERSION} from './inventory.js?v=0.1.0-rc.17';
+export const MIGRATION_VERSION='0.1.0-rc.17';
+if(INVENTORY_VERSION!==MIGRATION_VERSION)throw Error('PalaCharts inventory version mismatch; refresh the browser');
 const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const pick=(x,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(x??{},k)).map(k=>[k,clone(x[k])]));
 const rootKeys=['header','graph_span','span','update_interval','chart_type','stacked','locale','hours_12','color_list','show','now','yaxis','grid_options','layout_options','visibility','view_layout','card_mod','height','appearance','zoom','toolbar','display_mode','performance_mode','animation','zoom_initial_span'];
