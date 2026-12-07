@@ -1,11 +1,11 @@
 // Explicit data-only conversion. Never evaluate legacy JavaScript.
-import {clone,INVENTORY_VERSION} from './inventory.js?v=0.1.0-rc.25';
-export const MIGRATION_VERSION='0.1.0-rc.25';
+import {clone,INVENTORY_VERSION} from './inventory.js?v=0.1.0-rc.26';
+export const MIGRATION_VERSION='0.1.0-rc.26';
 if(INVENTORY_VERSION!==MIGRATION_VERSION)throw Error('PalaCharts inventory version mismatch; refresh the browser');
 const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const pick=(x,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(x??{},k)).map(k=>[k,clone(x[k])]));
 const rootKeys=['header','graph_span','span','update_interval','chart_type','stacked','locale','hours_12','color_list','show','now','yaxis','grid_options','layout_options','visibility','view_layout','card_mod','height','appearance','zoom','toolbar','display_mode','performance_mode','animation','zoom_initial_span'];
-const seriesKeys=['entity','name','color','type','curve','unit','float_precision','stroke_width','opacity','attribute','offset','time_delta','invert','extend_to','fill_raw','group_by','statistics','yaxis_id','show','color_threshold','annotations','value_map','attribute_points','min','max','symbol_size','bar_width','line_style','show_points','connect_nulls','gradient','bar_aggregation'];
+const seriesKeys=['entity','name','color','type','curve','unit','float_precision','stroke_width','opacity','attribute','offset','time_delta','invert','extend_to','fill_raw','group_by','statistics','yaxis_id','show','color_threshold','annotations','value_map','value_transform','attribute_points','min','max','symbol_size','bar_width','line_style','show_points','connect_nulls','gradient','bar_aggregation'];
 const funcs=['raw','avg','sum','min','max','first','last','diff','delta','median'];
 
 // Translate a small allowlist of declarative equivalents, never evaluate JS.
@@ -19,7 +19,7 @@ function fixedFormatter(code){
 function mapAxis(a,p,block,warn,root=true){
  if(!isObj(a)){block(p);return {};}
  const v=pick(a,['id','name','opposite','show','decimals','interval','label_prefix','label_suffix','fixed_decimals','value_labels']);
- for(const k of ['min','max'])try{const n=axisBound(a[k]);if(n!==undefined)v[k]=n;}catch{block(p+'.'+k);}
+ for(const k of ['min','max'])try{const n=axisBound(a[k]);if(n!==undefined)v[k]=n;}catch{if(k==='max'&&rainMaximum(a[k])){v.max_mode='round_half_plus_half';warn(p+'.max: rounded maximum converted; uses displayed series data');}else block(p+'.'+k);}
  if(Number.isFinite(v.min)&&Number.isFinite(v.max)&&v.min>=v.max)block(p+'.range');
  const x=root?a.apex_config??{}:a;
  if(x.title?.text!=null&&typeof x.title.text==='string')v.name??=x.title.text;
@@ -35,9 +35,31 @@ function mapAxis(a,p,block,warn,root=true){
  if(x.title)for(const k of Object.keys(x.title))if(k!=='text')warn(p+'.title.'+k);
  return v;
 }
+function rainMaximum(code){
+ if(typeof code!=='string')return null;
+ const m=/^\s*EVAL:\s*function\s*\(\s*max\s*\)\s*\{\s*window\.([A-Za-z_]\w*)\s*=\s*\(\s*Math\.round\(\s*max\s*\*\s*2\s*\)\s*\/\s*2\s*\)\s*\+\s*0\.5\s*;\s*return\s+window\.\1\s*;\s*\}\s*$/.exec(code);
+ return m?m[1]:null;
+}
+function stateReference(v){
+ if(typeof v!=='string')return null;
+ if(/^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/.test(v))return v;
+ const m=/^\$\{\s*\(\s*states\[['"]([a-z_][a-z0-9_]*\.[a-z0-9_]+)['"]\]\.state\s*\)\s*\}$/.exec(v)||/^\$\{\s*states\[['"]([a-z_][a-z0-9_]*\.[a-z0-9_]+)['"]\]\.state\s*\}$/.exec(v);
+ return m?m[1]:null;
+}
+function rainAnnotation(r,axisVariable){
+ if(!axisVariable||!Number.isFinite(r?.y)||typeof r.label?.text!=='string'||typeof r.borderColor!=='string')return null;
+ const label=/^EVAL:\(\s*window\.([A-Za-z_]\w*)\s*>\s*(\d+(?:\.\d+)?)\s*\?\s*'([^'{}\r\n]{1,80})'\s*:\s*''\s*\)$/.exec(r.label.text);
+ const border=/^EVAL:\(\s*window\.([A-Za-z_]\w*)\s*>\s*(\d+(?:\.\d+)?)\s*\?\s*'(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})'\s*:\s*'none'\s*\)$/.exec(r.borderColor);
+ if(!label||!border||label[1]!==axisVariable||border[1]!==axisVariable||Number(label[2])!==r.y||Number(border[2])!==r.y)return null;
+ const color=border[3].length===4?'#'+[...border[3].slice(1)].map(c=>c+c).join(''):border[3];
+ const lc=r.label?.style?.color,labelColor=typeof lc==='string'&&/^#[0-9a-f]{3}$/i.test(lc)?'#'+[...lc.slice(1)].map(c=>c+c).join(''):lc;
+ return {value:r.y,label:label[3],color,label_color:labelColor,below_axis_max:true};
+}
 function knownGenerator(code){
  if(typeof code!=='string')return null;
  const compact=code.replace(/\s+/g,'');
+ const legacy=/^varinput=entity\.attributes\.([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?;varout=\[\];input\.map\(\(entry,index\)=>\{if\(newDate\(entry\.([A-Za-z_]\w*)\)>newDate\(\)\)\{out\.push\(\[newDate\(entry\.\3\),entry\.([A-Za-z_]\w*)\]\)\}\}\);returnout\.slice\(0,(\d+)\);?$/.exec(compact);
+ if(legacy&&Number(legacy[5])>=1&&Number(legacy[5])<=1000&&![legacy[1],legacy[2],legacy[3],legacy[4]].some(k=>['__proto__','constructor','prototype'].includes(k)))return {attribute:legacy[1],...(legacy[2]?{path:[legacy[2]]}:{}),time_key:legacy[3],value_key:legacy[4],time_format:'date',future_only:true,limit_before_sort:true,limit:Number(legacy[5])};
  // Exact weather-generator shape used by Buienalarm/Buienradar; no partial match.
  const m=/^constrows=entity\?\.attributes\?\.([A-Za-z_]\w*)(?:\?\.([A-Za-z_]\w*))?;if\(!Array\.isArray\(rows\)\)return\[\];constnow=Date\.now\(\);constmax=now\+(\d+)\*3600000;returnrows\.map\(x=>\[Date\.parse\(x\?\.([A-Za-z_]\w*)\),Number\(x\?\.([A-Za-z_]\w*)\)\]\)\.filter\(\(\[t,y\]\)=>Number\.isFinite\(t\)&&Number\.isFinite\(y\)&&y>=0&&t>=now&&t<=max\)\.sort\(\(a,b\)=>a\[0\]-b\[0\]\)\.slice\(0,(\d+)\);?$/.exec(compact);
  if(!m||Number(m[3])<1||Number(m[3])>48||Number(m[6])<1||Number(m[6])>1000)return null;
@@ -86,8 +108,9 @@ export function convertApex(source,{popup=false,templateContext=false}={}){
   if(typeof s.entity!=='string'||!s.entity.includes('.'))block(pre+'entity');
   for(const k of Object.keys(s))if(!seriesKeys.includes(k)){
    if(k==='transform'){
-    if(typeof s.transform==='string'&&/^\s*return\s+(?:-\s*(?:Number\(\s*x\s*\)|x)|(?:Number\(\s*x\s*\)|x)\s*\*\s*-\s*1|\(\s*(?:Number\(\s*x\s*\)|x)\s*\)\s*\*\s*-\s*1)\s*;?\s*$/.test(s.transform)&&!s.statistics&&!s.attribute_points&&!s.data_generator&&!s.value_map){v.invert=!s.invert;warn(pre+'transform: converted to invert; review missing values');}else block(pre+k);
-   }else if(k==='data_generator'){const g=knownGenerator(s.data_generator);if(g&&!s.attribute_points&&!s.statistics&&!s.transform&&!s.value_map){v.attribute_points=g;warn(pre+'data_generator: recognized forecast mapping; missing rain values remain gaps');}else block(pre+k);
+    if(typeof s.transform==='string'&&/^\s*return\s+x\s*>=\s*0\s*\?\s*-\s*x\s*:\s*0\s*;?\s*$/.test(s.transform)&&!s.statistics&&!s.attribute_points&&!s.data_generator&&!s.value_map&&!s.value_transform&&!s.invert){v.value_transform='negative_nonnegative';warn(pre+'transform: converted to negative nonnegative values; unavailable values remain gaps');}
+    else if(typeof s.transform==='string'&&/^\s*return\s+(?:-\s*(?:Number\(\s*x\s*\)|x)|(?:Number\(\s*x\s*\)|x)\s*\*\s*-\s*1|\(\s*(?:Number\(\s*x\s*\)|x)\s*\)\s*\*\s*-\s*1)\s*;?\s*$/.test(s.transform)&&!s.statistics&&!s.attribute_points&&!s.data_generator&&!s.value_map){v.invert=!s.invert;warn(pre+'transform: converted to invert; review missing values');}else block(pre+k);
+   }else if(k==='data_generator'){const g=knownGenerator(s.data_generator);if(g&&!s.attribute_points&&!s.statistics&&!s.transform&&!s.value_map&&!s.value_transform){v.attribute_points=g;warn(pre+'data_generator: recognized forecast mapping; missing rain values remain gaps');}else block(pre+k);
    }else if(['type','statistics','attribute','group_by','config_templates','offset','time_delta'].includes(k))block(pre+k);
    else warn(pre+k);
   }
@@ -134,11 +157,15 @@ export function convertApex(source,{popup=false,templateContext=false}={}){
   if(ann.yaxis!=null&&!Array.isArray(ann.yaxis))block('apex_config.annotations.yaxis');
   for(const [i,r] of (Array.isArray(ann.yaxis)?ann.yaxis:[]).entries()){
    const p='apex_config.annotations.yaxis['+i+']',axis=r?.yAxisIndex??0,axes=out.yaxis?.length?out.yaxis:[{}];const target=out.series.find(s=>s.show?.in_chart!==false&&(s.yaxis_id?axes.findIndex(x=>x.id===s.yaxis_id):0)===axis);
-   const entity=typeof r?.y==='string'&&/^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/.test(r.y)?r.y:null;
+   const entity=stateReference(r?.y);
    if(!isObj(r)||(!Number.isFinite(r.y)&&!entity)||r.y2!=null||!target||r.seriesIndex!=null){block(p);continue;}
-   target.annotations??=[];target.annotations.push({...entity?{entity}:{value:r.y},label:String(r.label?.text??r.y),color:r.borderColor??'#e8a34c',style:r.strokeDashArray===0?'solid':'dashed',label_position:r.label?.position==='left'?'left':'right'});warn(p+': reference line style approximated');
+   const sourceAxis=source.yaxis?.[axis]??(Array.isArray(rawAxis)?rawAxis[axis]:rawAxis);
+   const conditional=axes[axis]?.max_mode==='round_half_plus_half'?rainAnnotation(r,rainMaximum(sourceAxis?.max)):null;
+   if(!conditional&&[r.label?.text,r.borderColor].some(v=>typeof v==='string'&&(/EVAL:|\$\{/.test(v)))){block(p+': unsupported dynamic annotation');continue;}
+   target.annotations??=[];target.annotations.push({...entity?{entity}:{value:r.y},label:String(r.label?.text??r.y),color:r.borderColor??'#e8a34c',...conditional,style:r.strokeDashArray===0?'solid':'dashed',label_position:r.label?.position==='left'?'left':'right'});warn(p+': reference line style approximated');
   }
  }}
+ if(new Set(out.series.map(s=>s.name??s.entity)).size!==out.series.length)warn('series: duplicate names share legend controls; review series names');
  const dynamic=templateFields(out);for(const field of dynamic){const p=field.path.join('.');if(templateContext)warn(p+': dynamic template preserved; preview value only');else block(p+': dynamic template requires individual preview in its wrapper');}
  if(out.header)for(const k of Object.keys(out.header))if(!['show','title','show_states','colorize_states','show_logo'].includes(k))warn('header.'+k);
  if(source.now?.show!=null&&typeof source.now.show!=='boolean')block('now.show');
