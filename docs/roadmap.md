@@ -1,7 +1,7 @@
 # Road to Stable
 
 - RC.19: Premium foundation (appearance, legend/zoom, accessibility, bounded exact-request cache, opt-in lazy loading, guarded session undo).
-- RC.20: Studio navigation, per-user defaults, template library, reviewed bulk conversion per dashboard, persistent backup and restore design.
+- RC.20: Studio navigation, per-user defaults, template library, reviewed bulk conversion per dashboard, downloadable recovery files and guarded restore; implemented, pending live tests.
 - RC.21: performance profiling, shared request scheduler and incremental history with strict correctness tests, diagnostics and recovery.
 - RC.22: real HA integration tests, browser screenshots and accessibility checks, upgrade/rollback, license review, time zone and energy parity, release pipeline separation.
 - Stable v1.0.0: publish only after the release gates pass. No automatic stable publication from RC. All functionality remains free/open source.
