@@ -10,8 +10,9 @@ export function convertApex(source,{popup=false}={}){
  const warnings=[],blockers=[],warn=p=>warnings.push(p),block=p=>blockers.push(p);
  const out={type:'custom:palacharts-card',...pick(source,rootKeys)};
  for(const k of Object.keys(source))if(!['type','series','all_series_config','apex_config',...rootKeys].includes(k)){
-   if(['config_templates','experimental','brush','transform','data_generator'].includes(k))block(k);else warn(k);
+   if(['config_templates','brush','transform','data_generator'].includes(k))block(k);else if(!['cache','experimental'].includes(k))warn(k);
  }
+ if(isObj(source.experimental)){for(const [k,v] of Object.entries(source.experimental))if(v&&k!=='color_threshold'){if(k==='brush')block('experimental.'+k);else warn('experimental.'+k);}}else if(source.experimental!=null)warn('experimental');
  if(popup)out.display_mode??='popup';
  if(!['line','scatter','pie','donut','radialBar'].includes(out.chart_type??'line')){block('chart_type');delete out.chart_type;}
  const defaults=isObj(source.all_series_config)?source.all_series_config:{};
@@ -29,7 +30,7 @@ export function convertApex(source,{popup=false}={}){
   if(!['line','area','column'].includes(v.type??'line')){block(pre+'type');delete v.type;}
   if(v.group_by){if(!isObj(v.group_by)||!funcs.includes(v.group_by.func??'raw'))block(pre+'group_by.func');else for(const k of Object.keys(v.group_by))if(!['func','duration','fill'].includes(k))block(pre+'group_by.'+k);}
   if(v.statistics){if(!isObj(v.statistics))block(pre+'statistics');else for(const k of Object.keys(v.statistics))if(!['type','period'].includes(k))block(pre+'statistics.'+k);}
-  if(v.show)for(const k of Object.keys(v.show))if(!['in_chart','in_header','hidden_by_default','legend_value','extremas','datalabels'].includes(k)){warn(pre+'show.'+k);delete v.show[k];}
+  if(v.show)for(const k of Object.keys(v.show))if(!['in_chart','in_header','hidden_by_default','legend_value','extremas','datalabels','header_color_threshold'].includes(k)){warn(pre+'show.'+k);delete v.show[k];}
   if(v.show?.in_header!=null&&typeof v.show.in_header!=='boolean'){block(pre+'show.in_header');delete v.show.in_header;}
   if(v.extend_to!=null&&![true,false,'end','now'].includes(v.extend_to)){block(pre+'extend_to');delete v.extend_to;}
   if(v.fill_raw!=null&&!['null','last','zero'].includes(v.fill_raw)){block(pre+'fill_raw');delete v.fill_raw;}
@@ -41,19 +42,22 @@ export function convertApex(source,{popup=false}={}){
    for(const k of Object.keys(a??{}))if(!keys.includes(k)){if(k==='decimalsInFloat')v.decimals=a[k];else if(k==='apex_config'){const x=a[k];if(x?.title?.text!=null)v.name=x.title.text;if(x?.tickAmount!=null)warn('yaxis['+i+'].apex_config.tickAmount');for(const j of Object.keys(x??{}))if(!['title','tickAmount'].includes(j))warn('yaxis['+i+'].apex_config.'+j);}else warn('yaxis['+i+'].'+k);}
    for(const k of ['min','max'])if(v[k]!=null&&typeof v[k]!=='number'){block('yaxis['+i+'].'+k);delete v[k];}return v;});}
  for(const [i,s] of out.series.entries())if(s.yaxis_id&&!out.yaxis?.some(a=>a.id===s.yaxis_id))block('series['+i+'].yaxis_id');
- const a=source.apex_config??{},supported={chart:['height','animations','toolbar','zoom'],legend:['show','position'],stroke:['width','curve'],tooltip:['enabled'],xaxis:['labels'],grid:['show'],dataLabels:['enabled']};
- for(const [k,v] of Object.entries(a)){if(!supported[k]){( ['annotations','yaxis','series','plotOptions'].includes(k)?block:warn)('apex_config.'+k);continue;}for(const [sub,val] of Object.entries(v??{})){if(!supported[k].includes(sub)){warn('apex_config.'+k+'.'+sub);continue;}if(isObj(val))for(const n of Object.keys(val))if(!['show','enabled'].includes(n))warn('apex_config.'+k+'.'+sub+'.'+n);}}
+ const a=source.apex_config??{},supported={chart:['height','animations','toolbar','zoom'],legend:['show','position','showForSingleSeries'],stroke:['width','curve'],tooltip:['enabled'],xaxis:['labels'],grid:['show'],dataLabels:['enabled']};
+ for(const [k,v] of Object.entries(a)){if(!supported[k]){( ['annotations','yaxis','series'].includes(k)?block:warn)('apex_config.'+k);continue;}for(const [sub,val] of Object.entries(v??{})){if(!supported[k].includes(sub)){warn('apex_config.'+k+'.'+sub);continue;}if(isObj(val))for(const n of Object.keys(val))if(!['show','enabled'].includes(n))warn('apex_config.'+k+'.'+sub+'.'+n);}}
+ if(a.chart?.stackType==='100%')block('apex_config.chart.stackType');
+ if(a.plotOptions?.bar?.horizontal===true)warn('apex_config.plotOptions.bar.horizontal');
  if(a.chart?.height!=null)out.height??=a.chart.height;
  if(typeof a.chart?.animations?.enabled==='boolean')out.animation??=a.chart.animations.enabled;
  if(typeof a.chart?.zoom?.enabled==='boolean')out.zoom??=a.chart.zoom.enabled;
  if(typeof a.chart?.toolbar?.show==='boolean')out.toolbar??={show:a.chart.toolbar.show};
  out.show??={};out.appearance??={};
  if(typeof a.legend?.show==='boolean')out.show.legend??=a.legend.show;
+ if(a.legend?.showForSingleSeries===false&&out.series.length===1)out.show.legend??=false;
  if(['top','bottom'].includes(a.legend?.position))out.appearance.legend_position??=a.legend.position;else if(a.legend?.position!=null)warn('apex_config.legend.position');
  if(typeof a.tooltip?.enabled==='boolean')out.appearance.tooltip??=a.tooltip.enabled;
  if(typeof a.grid?.show==='boolean')out.appearance.grid??=a.grid.show;
  if(typeof a.xaxis?.labels?.show==='boolean')out.appearance.x_labels??=a.xaxis.labels.show;
- out.series.forEach((s,i)=>{const at=v=>Array.isArray(v)?v[i]:v;s.stroke_width??=at(a.stroke?.width);s.curve??=at(a.stroke?.curve);if(a.dataLabels?.enabled===true)s.show={...s.show,datalabels:s.show?.datalabels??true};if(s.type==='column')s.bar_aggregation??='raw';});
+ out.series.forEach((s,i)=>{const at=v=>Array.isArray(v)?v[i]:v;s.stroke_width??=at(a.stroke?.width);s.curve??=at(a.stroke?.curve);if(a.dataLabels?.enabled===true)s.show={...s.show,datalabels:s.show?.datalabels??true};if(s.type==='column')s.bar_aggregation??='raw';const opacity=at(a.fill?.opacity);if(typeof opacity==='number'&&opacity>=0&&opacity<=1)s.opacity??=opacity;const fill=at(a.fill?.type);if(fill==='gradient')s.gradient??=true;else if(fill==='solid')s.gradient??=false;});
  if(out.header)for(const k of Object.keys(out.header))if(!['show','title','show_states','colorize_states','show_logo'].includes(k))warn('header.'+k);
  if(source.now?.show!=null&&typeof source.now.show!=='boolean')block('now.show');
  // JSON clone removes undefined and keeps the original entirely unchanged.

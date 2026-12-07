@@ -27,6 +27,8 @@ jobs:
           cp THIRD_PARTY_NOTICES.txt LICENSE custom_components/palacharts/
           zip -r palacharts-studio.zip custom_components/palacharts -x '*/__pycache__/*'
           python scripts/build-studio-brand.py --check-archive palacharts-studio.zip
+          (cd custom_components/palacharts && zip -r ../../palacharts-integration.zip . -x '*/__pycache__/*' '__pycache__/*')
+          python scripts/check-integration-archive.py palacharts-integration.zip
       - uses: actions/upload-artifact@v4
         with:
           name: palacharts-card
@@ -34,6 +36,7 @@ jobs:
             palacharts-card.js
             THIRD_PARTY_NOTICES.txt
             palacharts-studio.zip
+            palacharts-integration.zip
           if-no-files-found: error
   prerelease:
     needs: build
@@ -72,10 +75,10 @@ jobs:
           fi
           test -s release/palacharts-card.js
           test -s release/THIRD_PARTY_NOTICES.txt
-          gh release create "$TAG" release/palacharts-card.js release/THIRD_PARTY_NOTICES.txt release/palacharts-studio.zip \
+          gh release create "$TAG" release/palacharts-card.js release/THIRD_PARTY_NOTICES.txt release/palacharts-studio.zip release/palacharts-integration.zip \
             --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "PalaCharts Card $TAG (development preview)" \
-            --notes "Experimental development preview. CI build and unit tests passed; live Home Assistant and HACS installation are not yet verified. No ApexCharts.js dependency. Keep existing cards until migration is tested."
+            --notes "RC.16 integration-first test release: Marketplace integration ZIP, bundled card resource, improved migration of visual options. CI passed; live installation is not yet verified. Read the migration instructions before replacing the old Dashboard listing."
 
   marketplace-test-snapshot:
     needs: [build, prerelease]
@@ -85,10 +88,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Limit default-branch snapshot to RC.15
+      - name: Limit default-branch snapshot to RC.16
         id: preview
         run: |
-          echo "enabled=$(node -p "require('./package.json').version === '0.1.0-rc.15'")" >> "$GITHUB_OUTPUT"
+          echo "enabled=$(node -p "require('./package.json').version === '0.1.0-rc.16'")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.preview.outputs.enabled == 'true'
         with:
@@ -105,16 +108,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release view v0.1.0-rc.15 --json isPrerelease --jq '.isPrerelease' | grep -qx true
+          gh release view v0.1.0-rc.16 --json isPrerelease --jq '.isPrerelease' | grep -qx true
           test -s preview-artifact/palacharts-card.js
           cp preview-artifact/palacharts-card.js preview-artifact/THIRD_PARTY_NOTICES.txt marketplace-main/
-          cp hacs.json marketplace-main/hacs.json
+          cp hacs.json README.md marketplace-main/
+          mkdir -p marketplace-main/custom_components/palacharts
+          unzip -o preview-artifact/palacharts-integration.zip -d marketplace-main/custom_components/palacharts
           mkdir -p marketplace-main/brand
           cp brand/icon.png marketplace-main/brand/icon.png
           cd marketplace-main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json brand/icon.png
+          git add palacharts-card.js THIRD_PARTY_NOTICES.txt hacs.json README.md brand/icon.png custom_components/palacharts
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish RC.15 test snapshot for Marketplace (not stable)"
+          git commit -m "Publish RC.16 test snapshot for Marketplace (not stable)"
           git push origin HEAD:main
