@@ -9,7 +9,7 @@ from homeassistant.components.lovelace import LOVELACE_DATA
 DOMAIN = "palacharts"
 PANEL = "palacharts-studio"
 URL = "/palacharts_studio_static"
-CARD_URL = f"{URL}/palacharts-card.js?v=0.1.0-rc.21"
+CARD_URL = f"{URL}/palacharts-card.js?v=0.1.0-rc.22"
 _LOGGER = logging.getLogger(__name__)
 
 async def async_setup(hass, config):
@@ -42,7 +42,7 @@ async def async_setup_entry(hass, entry):
     await panel_custom.async_register_panel(
         hass, frontend_url_path=PANEL, webcomponent_name="palacharts-studio-panel",
         sidebar_title="PalaCharts", sidebar_icon="mdi:chart-line",
-        module_url=f"{URL}/studio-panel.js?v=0.1.0-rc.21",
+        module_url=f"{URL}/studio-panel.js?v=0.1.0-rc.22",
         require_admin=True, config_panel_domain=DOMAIN,
     )
     return True

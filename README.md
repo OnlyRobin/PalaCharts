@@ -4,7 +4,11 @@
 
 **Open-source charts and central chart management for Home Assistant.** Powered by Apache ECharts; no ApexCharts.js dependency or paid ApexCharts OEM licence. MIT project licence; dependency notices are included.
 
-**Test release / testversie: v0.1.0-rc.21.** No stable release or official catalog approval yet.
+**Test release / testversie: v0.1.0-rc.22.** No stable release or official catalog approval yet.
+
+## RC.22 — Final release candidate
+
+The release workflow now requires a real Chromium smoke test using mocked HA APIs, in addition to unit, build, licence and ZIP checks. Studio checks the bundled card version to identify stale/duplicate resources; queued history jobs time out rather than waiting indefinitely. The RC discovery snapshot stops updating the default branch once a stable release exists. Actual HA installation, data parity, timezone behavior and performance must still pass the [stable release checklist](docs/release-checklist.md). No stable release has been published.
 
 ## RC.21 — Performance & recovery
 
@@ -34,7 +38,7 @@ Studio, converter and inventory now use release-specific module URLs. The Studio
 
 1. Maak een Home Assistant-back-up. Ga naar **Instellingen → Marketplace**.
 2. Open het menu met drie puntjes → aangepaste repositories. Voeg `https://github.com/OnlyRobin/PalaCharts` toe als **Integratie**, niet als Dashboard. Dit is een aangepaste repository, geen officiële catalogusvermelding.
-3. Kies **PalaCharts Studio**. Gebruik indien nodig **Andere versie installeren** en selecteer **v0.1.0-rc.21**. Voor toekomstige testupdates: schakel bij het Marketplace-apparaat de entiteit Pre-release in en zet deze aan.
+3. Kies **PalaCharts Studio**. Gebruik indien nodig **Andere versie installeren** en selecteer **v0.1.0-rc.22**. Voor toekomstige testupdates: schakel bij het Marketplace-apparaat de entiteit Pre-release in en zet deze aan.
 4. Installeer en herstart Home Assistant als daarom wordt gevraagd. Voeg via **Instellingen → Apparaten & diensten → Integratie toevoegen** PalaCharts Studio toe als die nog niet bestaat. Een bestaande configuratie-entry blijft behouden.
 5. Vernieuw de browser. Open **PalaCharts** in de zijbalk of de integratie-instellingen. De integratie bevat de kaart, het beheerpanel en alle iconen. Bij UI-beheerde dashboardresources wordt de kaartmodule automatisch geregistreerd.
 
@@ -50,7 +54,7 @@ Voeg bij YAML-resourcebeheer zelf de module toe (voeg dit samen met bestaande co
 lovelace:
   resource_mode: yaml
   resources:
-    - url: /palacharts_studio_static/palacharts-card.js?v=0.1.0-rc.21
+    - url: /palacharts_studio_static/palacharts-card.js?v=0.1.0-rc.22
       type: module
 ```
 
