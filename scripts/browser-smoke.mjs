@@ -17,7 +17,7 @@ let browser;try{
   const now=Date.now(),data=[{lu:(now-6000000)/1000,s:'-50'},{lu:(now-3000000)/1000,s:'400'},{lu:(now-600000)/1000,s:'100'}];
   window.dashboard={views:[{title:'Energy',cards:[
    {type:'custom:apexcharts-card',header:{show:true,title:'Live power'},series:[{entity:'sensor.power',color:'#e83e8c',type:'area'}],experimental:{color_threshold:true},apex_config:{plotOptions:{bar:{columnWidth:'50%'}}}},
-   {type:'custom:apexcharts-card',header:{title:'Solar'},series:[{entity:'sensor.solar'}]},
+   {type:'custom:apexcharts-card',header:{title:'Solar'},graph_span:'7month',span:{end:'month'},series:[{entity:'sensor.solar',type:'column',group_by:{duration:'1month',func:'max'}}]},
    {type:'custom:apexcharts-card',header:{title:'Blocked'},series:[{entity:'sensor.power',transform:'return x*2'}]},
    {type:'custom:config-template-card',variables:{span:'"24h"'},card:{type:'custom:apexcharts-card',header:{title:'Dynamic power'},graph_span:String.fromCharCode(36)+'{span}',series:[{entity:'sensor.power'}],apex_config:{yaxis:{min:0,max:500}}}}
   ]}]};
@@ -52,10 +52,15 @@ let browser;try{
  await studio.getByRole('button',{name:'Convert selected',exact:true}).click();
  await page.waitForFunction(()=>window.saveCount===2&&window.dashboard.views[0].cards[1].type==='custom:palacharts-card');
  assert.equal(await page.evaluate(()=>window.dashboard.views[0].cards[2].type),'custom:apexcharts-card');
+ assert.equal(await page.evaluate(()=>window.dashboard.views[0].cards[1].graph_span),'7month');
  await studio.getByRole('button',{name:'Undo last change',exact:true}).first().click();
  await page.waitForFunction(()=>window.saveCount===3&&window.dashboard.views[0].cards[1].type==='custom:apexcharts-card');
  assert.equal(await page.evaluate(()=>window.dashboard.views[0].cards[0].type),'custom:palacharts-card');
  await studio.getByRole('button',{name:'My charts',exact:true}).click();
+ await studio.locator('.item').filter({hasText:'Solar'}).getByRole('button',{name:'Convert',exact:true}).click();
+ await page.waitForFunction(()=>window.studio.active?.previewReady&&window.studio.preview?.c?.graph_span==='7month');
+ await page.screenshot({path:out+'/06-monthly-chart.png'});
+ await studio.getByRole('button',{name:'Close',exact:true}).click();
  await studio.locator('.item').filter({hasText:'Dynamic power'}).getByRole('button',{name:'Convert',exact:true}).click();
  await page.waitForFunction(()=>window.studio.active?.previewReady);
  const save=studio.getByRole('button',{name:'Convert & save',exact:true});
