@@ -1,0 +1,9 @@
+# Road to Stable
+
+- RC.19: Premium foundation (appearance, legend/zoom, accessibility, bounded exact-request cache, opt-in lazy loading, guarded session undo).
+- RC.20: Studio navigation, per-user defaults, template library, reviewed bulk conversion per dashboard, persistent backup and restore design.
+- RC.21: performance profiling, shared request scheduler and incremental history with strict correctness tests, diagnostics and recovery.
+- RC.22: real HA integration tests, browser screenshots and accessibility checks, upgrade/rollback, license review, time zone and energy parity, release pipeline separation.
+- Stable v1.0.0: publish only after the release gates pass. No automatic stable publication from RC. All functionality remains free/open source.
+
+Do not infer data equivalence from similar-looking charts. Unsupported legacy data functions must remain blocked. Preserve configuration and existing resources; require explicit approval for every migration. Check browser desktop/mobile, popups, Recorder outages, unavailable state, positive and negative energy, DST, light/dark, update and rollback. Validate Marketplace installed and prerelease versions. Maintain an independent project identity.
