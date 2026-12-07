@@ -1,0 +1,13 @@
+name: Test, build and release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  select-release-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Choose the source branch
+        run: |
+          echo "::error::This is the Marketplace snapshot. Select the stable branch in Run workflow to build the approved stable release."
+          exit 1
