@@ -1,6 +1,6 @@
 // Explicit data-only conversion. Never evaluate legacy JavaScript.
-import {clone,INVENTORY_VERSION} from './inventory.js?v=0.1.0-rc.28';
-export const MIGRATION_VERSION='0.1.0-rc.28';
+import {clone,INVENTORY_VERSION} from './inventory.js?v=1.0.0';
+export const MIGRATION_VERSION='1.0.0';
 if(INVENTORY_VERSION!==MIGRATION_VERSION)throw Error('PalaCharts inventory version mismatch; refresh the browser');
 const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const pick=(x,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(x??{},k)).map(k=>[k,clone(x[k])]));

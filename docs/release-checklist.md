@@ -1,28 +1,20 @@
 # Stable release gate — v1.0.0
 
-A release candidate is not a stable release. Do not mark an RC as stable or publish a stable tag until all gates below have evidence. Record the HA version, browser, test date and results. Do not claim real HA tests from mocked browser results.
+## Owner approval and evidence — 2026-12-07
+The repository owner explicitly approved v1.0.0 after reporting RC.28 works well. The live scan showed 14 dashboards, 63 PalaCharts, 39 pop-ups and zero remaining ApexCharts. This is a practical live test on one installation, not a complete certification. Owner approval accepts the remaining verification gaps for this first stable release.
 
 ## Automated gate
-- [ ] Unit tests, syntax, dependency licenses and actual ECharts build
-- [ ] Chromium smoke test with mock HA: Canvas, tooltip colors, single/batch conversion and undo
-- [ ] Integration ZIP files, manifest, versioned imports, local branding
-- [ ] Review changes and validate release assets and checksums
+- [x] RC.28: 137 tests passed, zero failures; dependency license check, ECharts build, Chromium smoke test with mock HA, integration ZIP and branding checks passed ([run 47896738772](https://github.com/OnlyRobin/PalaCharts/actions/runs/47896738772)).
+- [ ] Exact v1.0.0 build: enforced by CI before stable publication; see the Actions run for results.
 
 ## Live Home Assistant gate
-- [ ] Fresh Marketplace Integration install, setup, dashboard resource registration and branding
-- [ ] Upgrade from prior RC with existing dashboards, no duplicate resource; rollback using backup
-- [ ] Existing dashboards and nested Browser Mod pop-ups on desktop, tablet and phone
-- [ ] Individual and reviewed batch conversion, compare original values and units, including energy counters, negative readings, time buckets, DST and browser vs HA time zone
-- [ ] Missing history, unavailable states, Recorder timeout and reconnection
-- [ ] Confirm backup export, guarded restore, read-only YAML dashboard behavior, permission boundaries
-- [ ] Verify tooltip colors, zoom, labels, light and dark themes, keyboard and reduced motion
-- [ ] Performance comparison using Studio diagnostic export; do not infer savings from test results alone
+- [x] Owner reported successful RC.28 use and conversion; no unusual behavior observed.
+- [ ] Independent verification of fresh stable install and upgrade, rollback and resource registration.
+- [ ] Desktop/tablet/phone, nested pop-ups, exact energy/time bucket/DST parity, missing history and Recorder outages.
+- [ ] Permission boundaries, backup restoration, light/dark, keyboard and reduced motion.
+- [ ] Long-term performance profiling and broader compatibility testing.
 
 ## Publication
-- [ ] Prepare a versioned stable source commit only after the above.
-- [ ] Build/test the exact stable commit; publish a new stable semantic-version tag and assets explicitly, never mutate an existing RC tag.
-- [ ] Publish the verified stable integration discovery snapshot to main, with the same stable version and README.
-- [ ] Test Marketplace stable installation and RC opt-in separately. RC workflow must never overwrite main after the first stable release; RC packages remain available as prerelease tags.
-- [ ] Keep all features free and open source. State known limitations honestly.
+Stable source is versioned separately on stable; CI must pass before publishing a new stable tag and the matching Marketplace snapshot. RC releases remain prereleases; after the first stable release the RC snapshot job cannot update main. Never overwrite an existing version. Official catalog inclusion is not claimed.
 
-No automatic stable release exists. The prerelease workflow only publishes version strings matching x.y.z-rc.N. The discovery snapshot checks for a published stable release and skips RC updates once one exists.
+**Always make and download a full Home Assistant backup before installing, updating or migrating.** Export dashboard/chart configuration as well. Mock tests do not prove live HA data equivalence.

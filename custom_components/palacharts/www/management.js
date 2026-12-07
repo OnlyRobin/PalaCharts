@@ -1,6 +1,6 @@
-import {clone,chartsIn,replaceChart} from './inventory.js?v=0.1.0-rc.28';
-import {convertApex} from './migration.js?v=0.1.0-rc.28';
-export const MANAGEMENT_VERSION='0.1.0-rc.28';
+import {clone,chartsIn,replaceChart} from './inventory.js?v=1.0.0';
+import {convertApex} from './migration.js?v=1.0.0';
+export const MANAGEMENT_VERSION='1.0.0';
 export const templates=Object.freeze({
  classic:{preset:'classic',palette:'pala'},
  premium:{preset:'premium',palette:'pala',summary:true},
