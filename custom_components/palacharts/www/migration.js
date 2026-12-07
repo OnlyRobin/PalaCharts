@@ -1,6 +1,6 @@
 // Explicit data-only conversion. Never evaluate legacy JavaScript.
-import {clone,INVENTORY_VERSION} from './inventory.js?v=0.1.0-rc.24';
-export const MIGRATION_VERSION='0.1.0-rc.24';
+import {clone,INVENTORY_VERSION} from './inventory.js?v=0.1.0-rc.25';
+export const MIGRATION_VERSION='0.1.0-rc.25';
 if(INVENTORY_VERSION!==MIGRATION_VERSION)throw Error('PalaCharts inventory version mismatch; refresh the browser');
 const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const pick=(x,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(x??{},k)).map(k=>[k,clone(x[k])]));
@@ -11,9 +11,14 @@ const funcs=['raw','avg','sum','min','max','first','last','diff','delta','median
 // Translate a small allowlist of declarative equivalents, never evaluate JS.
 const numericLiteral=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
 export function axisBound(v){if(v==null||v==='auto')return undefined;if(typeof v==='number'&&Number.isFinite(v))return v;if(typeof v==='string'){const s=v.trim();if(numericLiteral.test(s)&&Number.isFinite(Number(s)))return Number(s);if(/^~[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)&&Number.isFinite(Number(s.slice(1))))return s;if(/^\|[+-](?:\d+(?:\.\d*)?|\.\d+)\|$/.test(s)&&Number.isFinite(Number(s.slice(1,-1))))return s;}throw Error('Unsupported axis bound');}
+function fixedFormatter(code){
+ if(typeof code!=='string')return null;
+ const m=/^\s*EVAL:\s*function\s*\(\s*([A-Za-z_$][\w$]*)\s*\)\s*\{\s*return\s+\1\.toFixed\(\s*([0-6])\s*\)\s*\+\s*(['"])([ A-Za-z0-9°%€µ/.-]{0,24})\3\s*;?\s*\}\s*$/.exec(code);
+ return m?{decimals:Number(m[2]),label_suffix:m[4],fixed_decimals:true}:null;
+}
 function mapAxis(a,p,block,warn,root=true){
  if(!isObj(a)){block(p);return {};}
- const v=pick(a,['id','name','opposite','show','decimals','interval','label_prefix','value_labels']);
+ const v=pick(a,['id','name','opposite','show','decimals','interval','label_prefix','label_suffix','fixed_decimals','value_labels']);
  for(const k of ['min','max'])try{const n=axisBound(a[k]);if(n!==undefined)v[k]=n;}catch{block(p+'.'+k);}
  if(Number.isFinite(v.min)&&Number.isFinite(v.max)&&v.min>=v.max)block(p+'.range');
  const x=root?a.apex_config??{}:a;
@@ -21,11 +26,12 @@ function mapAxis(a,p,block,warn,root=true){
  if(Number.isInteger(x.decimalsInFloat))v.decimals??=x.decimalsInFloat;
  if(Number.isInteger(x.tickAmount)&&x.tickAmount>0&&x.tickAmount<=30)v.split_number=x.tickAmount;
  if(x.labels?.show===false)v.show_labels=false;
+ const fixed=fixedFormatter(x.labels?.formatter);if(fixed)Object.assign(v,fixed);
  if(Number.isFinite(a.align_to)&&a.align_to>0)v.align_to=a.align_to;
- const keys=new Set(['id','name','min','max','opposite','show','decimals','interval','label_prefix','value_labels','decimalsInFloat','title','tickAmount','labels','align_to','apex_config','seriesName']);
+ const keys=new Set(['id','name','min','max','opposite','show','decimals','interval','label_prefix','label_suffix','fixed_decimals','value_labels','decimalsInFloat','title','tickAmount','labels','align_to','apex_config','seriesName']);
  for(const [k,val] of Object.entries(a)){if(!keys.has(k)){if(['logarithmic','reversed'].includes(k)&&val===true||k==='logBase')block(p+'.'+k);else warn(p+'.'+k);}}
  if(root)for(const k of Object.keys(x))if(!['title','tickAmount','labels','decimalsInFloat'].includes(k)){if(['logarithmic','reversed'].includes(k)&&x[k]===true||k==='logBase')block(p+'.apex_config.'+k);else warn(p+'.apex_config.'+k);}
- if(x.labels)for(const k of Object.keys(x.labels))if(k!=='show')warn(p+'.labels.'+k);
+ if(x.labels)for(const k of Object.keys(x.labels))if(k!=='show'&&!(k==='formatter'&&fixed))warn(p+'.labels.'+k);
  if(x.title)for(const k of Object.keys(x.title))if(k!=='text')warn(p+'.title.'+k);
  return v;
 }
@@ -89,7 +95,7 @@ export function convertApex(source,{popup=false,templateContext=false}={}){
   if(v.group_by){if(!isObj(v.group_by)||!funcs.includes(v.group_by.func??'raw'))block(pre+'group_by.func');else for(const k of Object.keys(v.group_by))if(!['func','duration','fill'].includes(k))block(pre+'group_by.'+k);}
   if(v.statistics){if(!isObj(v.statistics))block(pre+'statistics');else for(const k of Object.keys(v.statistics))if(!['type','period'].includes(k))block(pre+'statistics.'+k);}
   if(v.show)for(const k of Object.keys(v.show))if(!['in_chart','in_header','hidden_by_default','legend_value','extremas','datalabels','header_color_threshold'].includes(k)){warn(pre+'show.'+k);delete v.show[k];}
-  if(v.show?.in_header!=null&&typeof v.show.in_header!=='boolean'){block(pre+'show.in_header');delete v.show.in_header;}
+  if(v.show?.in_header!=null&&typeof v.show.in_header!=='boolean'&&v.show.in_header!=='raw'){block(pre+'show.in_header');delete v.show.in_header;}
   if(v.extend_to!=null&&![true,false,'end','now'].includes(v.extend_to)){block(pre+'extend_to');delete v.extend_to;}
   if(v.fill_raw!=null&&!['null','last','zero'].includes(v.fill_raw)){block(pre+'fill_raw');delete v.fill_raw;}
   if(v.group_by?.fill!=null&&!['null','last','zero'].includes(v.group_by.fill))block(pre+'group_by.fill');
@@ -113,6 +119,8 @@ export function convertApex(source,{popup=false,templateContext=false}={}){
  if(typeof a.chart?.animations?.enabled==='boolean')out.animation??=a.chart.animations.enabled;
  if(typeof a.chart?.zoom?.enabled==='boolean')out.zoom??=a.chart.zoom.enabled;
  if(typeof a.chart?.toolbar?.show==='boolean')out.toolbar??={show:a.chart.toolbar.show};
+ if(typeof a.zoom?.enabled==='boolean')out.zoom??=a.zoom.enabled;
+ if(typeof a.toolbar?.show==='boolean')out.toolbar??={show:a.toolbar.show};
  out.show??={};out.appearance??={};
  if(typeof a.legend?.show==='boolean')out.show.legend??=a.legend.show;
  if(a.legend?.showForSingleSeries===false&&out.series.length===1)out.show.legend??=false;
@@ -122,12 +130,13 @@ export function convertApex(source,{popup=false,templateContext=false}={}){
  if(typeof a.xaxis?.labels?.show==='boolean')out.appearance.x_labels??=a.xaxis.labels.show;
  out.series.forEach((s,i)=>{const at=v=>Array.isArray(v)?v[i]:v;s.stroke_width??=at(a.stroke?.width);s.curve??=at(a.stroke?.curve);if(a.dataLabels?.enabled===true)s.show={...s.show,datalabels:s.show?.datalabels??true};if(s.type==='column')s.bar_aggregation??='raw';const opacity=at(a.fill?.opacity);if(typeof opacity==='number'&&opacity>=0&&opacity<=1)s.opacity??=opacity;const fill=at(a.fill?.type);if(fill==='gradient')s.gradient??=true;else if(fill==='solid')s.gradient??=false;});
  if(a.annotations!=null){const ann=a.annotations;if(!isObj(ann))block('apex_config.annotations');else{
-  for(const [k,rows] of Object.entries(ann))if(k!=='yaxis'&&(!Array.isArray(rows)||rows.length))block('apex_config.annotations.'+k);
+  for(const [k,rows] of Object.entries(ann)){if(k==='position'&&['front','back'].includes(rows)){warn('apex_config.annotations.position: layering may differ');continue;}if(k!=='yaxis'&&(!Array.isArray(rows)||rows.length))block('apex_config.annotations.'+k);}
   if(ann.yaxis!=null&&!Array.isArray(ann.yaxis))block('apex_config.annotations.yaxis');
   for(const [i,r] of (Array.isArray(ann.yaxis)?ann.yaxis:[]).entries()){
    const p='apex_config.annotations.yaxis['+i+']',axis=r?.yAxisIndex??0,axes=out.yaxis?.length?out.yaxis:[{}];const target=out.series.find(s=>s.show?.in_chart!==false&&(s.yaxis_id?axes.findIndex(x=>x.id===s.yaxis_id):0)===axis);
-   if(!isObj(r)||!Number.isFinite(r.y)||r.y2!=null||!target||r.seriesIndex!=null){block(p);continue;}
-   target.annotations??=[];target.annotations.push({value:r.y,label:String(r.label?.text??r.y),color:r.borderColor??'#e8a34c',style:r.strokeDashArray===0?'solid':'dashed',label_position:r.label?.position==='left'?'left':'right'});warn(p+': reference line style approximated');
+   const entity=typeof r?.y==='string'&&/^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/.test(r.y)?r.y:null;
+   if(!isObj(r)||(!Number.isFinite(r.y)&&!entity)||r.y2!=null||!target||r.seriesIndex!=null){block(p);continue;}
+   target.annotations??=[];target.annotations.push({...entity?{entity}:{value:r.y},label:String(r.label?.text??r.y),color:r.borderColor??'#e8a34c',style:r.strokeDashArray===0?'solid':'dashed',label_position:r.label?.position==='left'?'left':'right'});warn(p+': reference line style approximated');
   }
  }}
  const dynamic=templateFields(out);for(const field of dynamic){const p=field.path.join('.');if(templateContext)warn(p+': dynamic template preserved; preview value only');else block(p+': dynamic template requires individual preview in its wrapper');}
