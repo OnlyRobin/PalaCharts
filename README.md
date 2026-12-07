@@ -4,7 +4,12 @@
 
 **Open-source charts and central chart management for Home Assistant.** Powered by Apache ECharts; no ApexCharts.js dependency or paid ApexCharts OEM licence. MIT project licence; dependency notices are included.
 
-**Test release / testversie: v0.1.0-rc.28.** No stable release or official catalog approval yet.
+**Development branch / ontwikkelversie: v0.1.0-rc.28.** For stable versions, see [GitHub Releases](https://github.com/OnlyRobin/PalaCharts/releases). No official catalog approval is claimed.
+
+> [!CAUTION]
+> **ALTIJD EERST EEN VOLLEDIGE HOME ASSISTANT-BACK-UP MAKEN.** Maak en download een volledige back-up vóór installatie, updates, conversies en wijzigingen aan dashboards. Exporteer ook de originele grafiek en dashboardconfiguratie voordat je converteert. Controleer of je de back-up kunt terugzetten. Een Studio-herstelbestand vervangt geen volledige Home Assistant-back-up.
+>
+> **ALWAYS MAKE A FULL HOME ASSISTANT BACKUP FIRST.** Create and download a full backup before installation, updates, conversions or dashboard changes. Export the original chart and dashboard configuration before migrating. Verify that the backup can be restored. A Studio recovery file is not a substitute for a full Home Assistant backup.
 
 ## RC.28 — Smart template migration
 
@@ -66,7 +71,7 @@ Studio, converter and inventory now use release-specific module URLs. The Studio
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=OnlyRobin&repository=PalaCharts&category=integration)
 <!-- ha-marketplace:exclude-end -->
 
-1. Maak een Home Assistant-back-up. Ga naar **Instellingen → Marketplace**.
+1. **Maak en download ALTIJD eerst een volledige Home Assistant-back-up.** Ga naar **Instellingen → Marketplace**.
 2. Open het menu met drie puntjes → aangepaste repositories. Voeg `https://github.com/OnlyRobin/PalaCharts` toe als **Integratie**, niet als Dashboard. Dit is een aangepaste repository, geen officiële catalogusvermelding.
 3. Kies **PalaCharts Studio**. Gebruik indien nodig **Andere versie installeren** en selecteer **v0.1.0-rc.28**. Voor toekomstige testupdates: schakel bij het Marketplace-apparaat de entiteit Pre-release in en zet deze aan.
 4. Installeer en herstart Home Assistant als daarom wordt gevraagd. Voeg via **Instellingen → Apparaten & diensten → Integratie toevoegen** PalaCharts Studio toe als die nog niet bestaat. Een bestaande configuratie-entry blijft behouden.
@@ -84,7 +89,7 @@ Voeg bij YAML-resourcebeheer zelf de module toe (voeg dit samen met bestaande co
 lovelace:
   resource_mode: yaml
   resources:
-    - url: /palacharts_studio_static/palacharts-card.js?v=0.1.0-rc.22
+    - url: /palacharts_studio_static/palacharts-card.js?v=0.1.0-rc.28
       type: module
 ```
 
@@ -105,11 +110,11 @@ Herstart of herlaad de resources. Verwijder geen andere modules. YAML-beheerde d
 4. Exporteer de originele ApexCharts-configuratie en een dashboardback-up. Pas de grafiek desgewenst aan.
 5. Klik **Converteren & opslaan**. Alleen die kaart wordt op dezelfde plek vervangen, ook in geneste pop-ups. Bij YAML-dashboards exporteer je het concept voor handmatige verwerking.
 
-Onbekende gegevensfuncties zoals willekeurige JavaScript-transforms, data generators, templates en niet-ondersteunde aggregaties kunnen niet betrouwbaar worden geconverteerd. Studio blokkeert dan opslaan; de oorspronkelijke kaart blijft staan. Er is geen automatische bulkconversie. Test energie-totalen en historische gegevens extra zorgvuldig; visuele gelijkenis garandeert geen gelijke berekening.
+Onbekende gegevensfuncties zoals willekeurige JavaScript-transforms, data generators, templates en niet-ondersteunde aggregaties kunnen niet betrouwbaar worden geconverteerd. Studio blokkeert dan opslaan; de oorspronkelijke kaart blijft staan. Gecontroleerde bulkconversie is beschikbaar per UI-beheerd dashboard; dynamische templates vereisen individuele controle. Maak altijd eerst een volledige Home Assistant-back-up. Test energie-totalen en historische gegevens extra zorgvuldig; visuele gelijkenis garandeert geen gelijke berekening.
 
 ## English — Marketplace installation
 
-Home Assistant 2026.11+ includes Marketplace. Add `OnlyRobin/PalaCharts` as a custom **Integration** repository, select RC.17 (install another version if necessary), install, restart if requested, and add PalaCharts Studio in Devices & services if not already configured. Open its sidebar panel. Enable the Marketplace device's Pre-release entity and switch to receive future test builds. The integration ships the chart and registers the module for storage-mode resources. YAML resource mode requires the module URL shown above. If you already installed the old Dashboard listing, back up first, remove the old listing, re-add as Integration, and ensure only the new PalaCharts resource is loaded. Existing card configurations retain their type. Keep ApexCharts installed until migration is validated.
+Home Assistant 2026.11+ includes Marketplace. Add `OnlyRobin/PalaCharts` as a custom **Integration** repository, make and download a full Home Assistant backup first, then select RC.28 (install another version if necessary), install, restart if requested, and add PalaCharts Studio in Devices & services if not already configured. Open its sidebar panel. Enable the Marketplace device's Pre-release entity and switch to receive future test builds. The integration ships the chart and registers the module for storage-mode resources. YAML resource mode requires the module URL shown above. If you already installed the old Dashboard listing, back up first, remove the old listing, re-add as Integration, and ensure only the new PalaCharts resource is loaded. Existing card configurations retain their type. Keep ApexCharts installed until migration is validated.
 
 ## Example card
 
@@ -137,7 +142,7 @@ series:
 
 ## Branches and testing
 
-`rc` contains the development source and tests; `main` is the Marketplace discovery snapshot. RCs are prereleases, not stable releases. CI tests the JavaScript, licences, integration syntax and archive contents. Actual installation, dashboard rendering and conversion on a live Home Assistant instance must be verified separately. Marketplace custom repository installation is not official catalog inclusion.
+`rc` contains the development source and tests; `stable` contains the stable source; `main` is the Marketplace discovery snapshot. RCs are prereleases, not stable releases. CI tests the JavaScript, licences, integration syntax and archive contents. Actual installation, dashboard rendering and conversion on a live Home Assistant instance must be verified separately. Marketplace custom repository installation is not official catalog inclusion.
 
 ## Developer reference
 
