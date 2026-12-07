@@ -1,16 +1,16 @@
-export const INVENTORY_VERSION='0.1.0-rc.22';
+export const INVENTORY_VERSION='0.1.0-rc.23';
 export const clone=x=>JSON.parse(JSON.stringify(x));
 export function chartsIn(config){
  const out=[];
- function walk(node,path,view,popup){
+ function walk(node,path,view,popup,templateContext=false){
    if(!node||typeof node!=='object')return;
-   if(Array.isArray(node)){node.forEach((v,i)=>walk(v,[...path,i],view,popup));return;}
+   if(Array.isArray(node)){node.forEach((v,i)=>walk(v,[...path,i],view,popup,templateContext));return;}
    if(node.type==='custom:palacharts-card'||node.type==='custom:apexcharts-card'){
-      out.push({path,view,popup,title:node.header?.title??node.title??node.series?.[0]?.name??node.series?.[0]?.entity??node.type,type:node.type,config:node});return;
+      const title=node.header?.title??node.title??node.series?.[0]?.name??node.series?.[0]?.entity??node.type;out.push({path,view,popup,templateContext,title:typeof title==='string'&&title.includes('${')?(node.series?.[0]?.name??node.series?.[0]?.entity??'Dynamic chart'):title,type:node.type,config:node});return;
    }
    for(const [k,v] of Object.entries(node)){
-     if(k==='views'&&Array.isArray(v)){v.forEach((item,i)=>walk(item,[...path,k,i],item.title??item.path??'View '+(i+1),false));continue;}
-     walk(v,[...path,k],view,popup||k==='browser_mod'||k==='popup_card');
+     if(k==='views'&&Array.isArray(v)){v.forEach((item,i)=>walk(item,[...path,k,i],item.title??item.path??'View '+(i+1),false,templateContext));continue;}
+     walk(v,[...path,k],view,popup||k==='browser_mod'||k==='popup_card',templateContext||node.type==='custom:config-template-card'&&k==='card');
    }
  }
  walk(config,[],'',false);return out;
