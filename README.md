@@ -28,7 +28,7 @@ Independent chart engine powered by Apache ECharts. No ApexCharts.js runtime or 
 1. Maak en download eerst een **volledige Home Assistant-back-up**.
 2. Open **Instellingen → Marketplace → Via link toevoegen**.
 3. Voeg `https://github.com/OnlyRobin/PalaCharts` toe als **Integratie**, niet als Dashboard.
-4. Open PalaCharts Studio en installeer de nieuwste stabiele versie zodra beschikbaar. Voor testversies kun je bewust Pre-release inschakelen.
+4. Open PalaCharts Studio en installeer de nieuwste gepubliceerde stabiele versie. Voor testversies kun je bewust Pre-release inschakelen.
 5. Herstart Home Assistant indien gevraagd. Voeg PalaCharts Studio toe via **Instellingen → Apparaten & diensten → Integratie toevoegen** als het nog niet is ingesteld.
 6. Vernieuw de browser en open **PalaCharts** in de zijbalk.
 
@@ -37,13 +37,27 @@ Independent chart engine powered by Apache ECharts. No ApexCharts.js runtime or 
 1. Create and download a **full Home Assistant backup**.
 2. Open **Settings → Marketplace → Add via link**.
 3. Add `https://github.com/OnlyRobin/PalaCharts` as an **Integration**, not a Dashboard.
-4. Install the latest stable version when available; enable pre-releases only if you want to test.
+4. Install the latest published stable version; enable pre-releases only if you want to test.
 5. Restart Home Assistant if requested. If not configured, add PalaCharts Studio in **Settings → Devices & services → Add integration**.
 6. Refresh your browser and open **PalaCharts** from the sidebar.
 
 This is a custom Marketplace repository, not an official catalog listing. The integration includes the chart, Studio and local branding. UI-managed dashboard resources are registered automatically.
 
 [Manual installation, old Dashboard installations and YAML resources](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/installation.md)
+
+## Documentation / Handleiding
+
+**[Complete documentation — volledige handleiding](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/README.md)**
+
+| Guide / Handleiding | |
+|---|---|
+| [Installation & updates](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/installation.md) | Installeren, bijwerken, resources |
+| [Studio & Customizer](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/studio.md) | Grafieken maken, beheren en vormgeven |
+| [Configuration & YAML](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/configuration.md) | Alle beschreven instellingen en geavanceerde opties |
+| [Ready-to-use examples](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/examples.md) | Energie, temperatuur, regen, meters, pop-ups |
+| [Migration Center](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/migration.md) | ApexCharts veilig converteren |
+| [Backup & restore](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/backup-restore.md) | Back-up, exporteren en herstellen |
+| [Troubleshooting](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/troubleshooting.md) | Problemen oplossen en diagnose |
 
 ## Features
 
@@ -90,7 +104,7 @@ Keep Pre-release disabled for stable updates. Back up before updating, restart i
 
 - [Report an issue or request a feature](https://github.com/OnlyRobin/PalaCharts/issues) — include the installed version and redacted diagnostics; never share passwords, tokens or private configuration.
 - [Installation & troubleshooting](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/installation.md)
-- [Configuration reference](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/configuration-history.md)
+- [Configuration reference](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/configuration.md)
 
 ## Project & releases
 

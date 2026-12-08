@@ -1,7 +1,21 @@
-# PalaCharts roadmap
+# Roadmap / Ontwikkelplanning
 
-- RC.19–RC.28: premium appearance, central management, guarded migration, backup and recovery, performance, Chromium smoke tests and advanced conversion.
-- v1.0.0: owner-approved stable baseline based on RC.28. See [release checklist](release-checklist.md) for evidence and outstanding live checks.
-- Future changes: development and test releases on rc, stable source on stable, verified Marketplace snapshot on main. Promote only after review, successful tests and explicit owner approval.
+[← Documentation](README.md) · [Changelog](changelog.md)
 
-Maintain an independent open-source identity. Never execute arbitrary legacy JavaScript or infer data equivalence from similar-looking charts. Always make a full Home Assistant backup before any migration or update. Keep known limitations visible.
+## Available today
+
+v1.0.0 Stable: central Studio, visual Customizer, chart types, history/statistics, pop-ups, migration, backup and recovery. See [user guide](README.md) for implemented options.
+
+## Future candidates (not promises or shipped features)
+
+| Area | Focus |
+|---|---|
+| Reliability | Regression fixes from community reports; broader live HA compatibility |
+| Migration | Additional safe declarative mappings and clearer review reports |
+| Performance | Large history, low-power devices and long-running dashboards |
+| Usability | Accessibility, mobile layout, localization, editor and documentation improvements |
+| Testing | More real-install scenarios and calendar/statistic correctness |
+
+New functionality goes through RC testing first. Stable promotion requires owner approval and successful tests. Issues and requests: https://github.com/OnlyRobin/PalaCharts/issues. Unknown JavaScript remains blocked; preserve user data, backup safeguards and independent open-source licensing.
+
+NL: De planning is geen belofte voor een specifieke versie of datum. Bugs en wensen worden eerst beoordeeld en getest in RC.

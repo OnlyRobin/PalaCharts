@@ -2,9 +2,11 @@
 
 See [GitHub Releases](https://github.com/OnlyRobin/PalaCharts/releases) for published versions and downloads. Historical notes may describe limitations that were addressed later. Follow the [current README](https://github.com/OnlyRobin/PalaCharts/blob/main/README.md) for installation.
 
-## v1.0.0 — First stable release preparation
+## v1.0.0 — First stable release (7 December 2026)
 
-The owner approved preparation of the first stable release after live RC.28 use and migration of all 22 remaining ApexCharts cards on their installation. The dashboard scan reported 63 PalaCharts, 39 pop-ups and zero remaining ApexCharts across 14 dashboards. This is one installation, not universal compatibility certification. The chart and converter behavior is unchanged from RC.28. Unknown executable logic stays blocked; review converted values and units before removing ApexCharts. See the [release checklist](docs/release-checklist.md) for verified and outstanding tests.
+The first stable release was published following owner approval after live RC.28 use and migration of all 22 remaining ApexCharts cards on their installation. The dashboard scan reported 63 PalaCharts, 39 pop-ups and zero remaining ApexCharts across 14 dashboards. This is one installation, not universal compatibility certification. The chart and converter behavior is unchanged from RC.28. Unknown executable logic stays blocked; review converted values and units before removing ApexCharts. See the [release checklist](release-checklist.md) for verified and outstanding tests.
+
+Full stable notes: [v1.0.0](release-v1.0.0.md). User documentation: [documentation index](README.md).
 
 ## RC.28 — Smart template migration
 
@@ -38,7 +40,7 @@ Studio detects unresolved template expressions, offers preview-only values and p
 
 ## RC.22 — Final release candidate
 
-The release workflow now requires a real Chromium smoke test using mocked HA APIs, in addition to unit, build, licence and ZIP checks. Studio checks the bundled card version to identify stale/duplicate resources; queued history jobs time out rather than waiting indefinitely. The RC discovery snapshot stops updating the default branch once a stable release exists. Actual HA installation, data parity, timezone behavior and performance must still pass the [stable release checklist](docs/release-checklist.md). At the time of RC.22, no stable release had been published.
+The release workflow now requires a real Chromium smoke test using mocked HA APIs, in addition to unit, build, licence and ZIP checks. Studio checks the bundled card version to identify stale/duplicate resources; queued history jobs time out rather than waiting indefinitely. The RC discovery snapshot stops updating the default branch once a stable release exists. Actual HA installation, data parity, timezone behavior and performance must still pass the [stable release checklist](release-checklist.md). At the time of RC.22, no stable release had been published.
 
 ## RC.21 — Performance & recovery
 
@@ -61,4 +63,4 @@ Tooltip dots and numeric values use the series color, including configured thres
 Studio, converter and inventory now use release-specific module URLs. The Studio header shows both the Studio and converter versions. If an old warning persists, verify both show the same installed version, restart Home Assistant after updating, then refresh the browser. Styling-only `experimental.color_threshold` and `apex_config.plotOptions` do not block conversion; actual unsupported data logic still does. Existing dashboard configurations are not changed by the update.
 
 
-Earlier versions: see [historical configuration reference](configuration-history.md).
+Earlier versions: see [archived RC development history](archive/rc-configuration-history.md).
