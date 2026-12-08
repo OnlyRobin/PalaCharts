@@ -1,20 +1,26 @@
-# Stable release gate — v1.0.0
+# Release checklist — v1.0.0
 
-## Owner approval and evidence — 2026-12-07
-The repository owner explicitly approved v1.0.0 after reporting RC.28 works well. The live scan showed 14 dashboards, 63 PalaCharts, 39 pop-ups and zero remaining ApexCharts. This is a practical live test on one installation, not a complete certification. Owner approval accepts the remaining verification gaps for this first stable release.
+[← Documentation](README.md) · [Release](https://github.com/OnlyRobin/PalaCharts/releases/tag/v1.0.0)
 
-## Automated gate
-- [x] RC.28: 137 tests passed, zero failures; dependency license check, ECharts build, Chromium smoke test with mock HA, integration ZIP and branding checks passed ([run 47896738772](https://github.com/OnlyRobin/PalaCharts/actions/runs/47896738772)).
-- [ ] Exact v1.0.0 build: enforced by CI before stable publication; see the Actions run for results.
+## Completed
 
-## Live Home Assistant gate
-- [x] Owner reported successful RC.28 use and conversion; no unusual behavior observed.
-- [ ] Independent verification of fresh stable install and upgrade, rollback and resource registration.
-- [ ] Desktop/tablet/phone, nested pop-ups, exact energy/time bucket/DST parity, missing history and Recorder outages.
-- [ ] Permission boundaries, backup restoration, light/dark, keyboard and reduced motion.
-- [ ] Long-term performance profiling and broader compatibility testing.
+- [x] Owner approval after live RC.28 use and successful migration on one HA installation.
+- [x] RC.28 automated tests (137 passed), build, dependency licensing check, mock HA Chromium smoke and ZIP checks: [run 47896738772](https://github.com/OnlyRobin/PalaCharts/actions/runs/47896738772).
+- [x] Exact v1.0.0 workflow completed successfully: [run 47904061861](https://github.com/OnlyRobin/PalaCharts/actions/runs/47904061861).
+- [x] Stable tag published, non-draft/non-prerelease; card, integration and Studio archives and notices available; stable Marketplace snapshot published to main.
 
-## Publication
-Stable source is versioned separately on stable; CI must pass before publishing a new stable tag and the matching Marketplace snapshot. RC releases remain prereleases; after the first stable release the RC snapshot job cannot update main. Never overwrite an existing version. Official catalog inclusion is not claimed.
+## Remaining verification (not claimed complete)
 
-**Always make and download a full Home Assistant backup before installing, updating or migrating.** Export dashboard/chart configuration as well. Mock tests do not prove live HA data equivalence.
+- [ ] Independent clean installation, upgrades, rollback and resource registration across HA installations.
+- [ ] Wider desktop, phone, tablet, nested popup and accessibility checks.
+- [ ] Exact energy/time-bucket/DST parity, missing history and Recorder outages.
+- [ ] Independent permission boundaries and backup restoration tests.
+- [ ] Long-term performance profiling and broader compatibility coverage.
+
+Mock tests and one live installation do not establish universal data equivalence or bug-free operation.
+
+## Future release policy
+
+Development and RC on rc; approved stable source on stable; verified Marketplace snapshot on main. Publish unique version tags only after successful checks and explicit owner approval for stable. Keep current README and documentation aligned across branches; do not overwrite stable assets for an existing tag. Document known limitations. Never add an ApexCharts.js runtime or execute arbitrary legacy JavaScript.
+
+**Always create a full HA backup before install, update or migration.**

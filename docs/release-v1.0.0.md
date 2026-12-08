@@ -1,5 +1,7 @@
 # PalaCharts Studio v1.0.0 — Stable
 
+Published 7 December 2026 · [GitHub release and downloads](https://github.com/OnlyRobin/PalaCharts/releases/tag/v1.0.0)
+
 > [!CAUTION]
 > 🔴 **ALTIJD EERST EEN VOLLEDIGE HOME ASSISTANT-BACK-UP MAKEN!**
 > Maak en download een volledige back-up vóór installatie, updates, conversies en dashboardwijzigingen. Controleer of je deze kunt terugzetten. Een Studio-herstelbestand vervangt geen volledige Home Assistant-back-up.
@@ -9,10 +11,14 @@
 
 First stable release, based on the owner-tested RC.28.
 
-**Highlights:** independent Apache ECharts engine, central Studio and visual Customizer, nested pop-ups, reviewed single/batch migration, dynamic template previews, backup and guarded recovery.
+- Independent Apache ECharts chart engine with visual customization, history and statistics.
+- Central Studio for dashboard cards and supported nested pop-ups.
+- Reviewed individual/batch ApexCharts migration and recognized dynamic templates.
+- Dashboard export, guarded undo and recovery.
+- Bundled integration, frontend module and local branding.
 
-**Install or update:** Home Assistant 2026.11.0+, Marketplace → add `OnlyRobin/PalaCharts` as an Integration. Existing PalaCharts card configurations remain compatible. Restart if requested and refresh the browser.
+Home Assistant 2026.11.0+. Install as a custom Marketplace Integration. Existing PalaCharts card types remain unchanged. Review migrated values and units, not only visual appearance. YAML dashboards are export-only; unsupported arbitrary JS remains blocked. Broader live testing remains outstanding. This is not an official catalog listing.
 
-**Important:** verify migrated values and units before removing ApexCharts. Unsupported JavaScript remains blocked; YAML dashboards are export-only. Wider live compatibility testing remains outstanding. This is a custom repository, not an official catalog listing.
+NL: Eerste stabiele versie. Maak een volledige back-up, installeer als Integratie en controleer grafieken na de update.
 
-[Installation guide](https://github.com/OnlyRobin/PalaCharts#installatie--installation--marketplace) · [Full changelog](https://github.com/OnlyRobin/PalaCharts/blob/main/docs/changelog.md) · [Report an issue](https://github.com/OnlyRobin/PalaCharts/issues)
+[Installation](installation.md) · [Full user guide](README.md) · [Changelog](changelog.md) · [Release checklist](release-checklist.md)
