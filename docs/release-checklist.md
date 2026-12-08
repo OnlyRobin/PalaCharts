@@ -1,28 +1,26 @@
-# Stable release gate — v1.0.0
+# Release checklist — v1.0.0
 
-A release candidate is not a stable release. Do not mark an RC as stable or publish a stable tag until all gates below have evidence. Record the HA version, browser, test date and results. Do not claim real HA tests from mocked browser results.
+[← Documentation](README.md) · [Release](https://github.com/OnlyRobin/PalaCharts/releases/tag/v1.0.0)
 
-## Automated gate
-- [ ] Unit tests, syntax, dependency licenses and actual ECharts build
-- [ ] Chromium smoke test with mock HA: Canvas, tooltip colors, single/batch conversion and undo
-- [ ] Integration ZIP files, manifest, versioned imports, local branding
-- [ ] Review changes and validate release assets and checksums
+## Completed
 
-## Live Home Assistant gate
-- [ ] Fresh Marketplace Integration install, setup, dashboard resource registration and branding
-- [ ] Upgrade from prior RC with existing dashboards, no duplicate resource; rollback using backup
-- [ ] Existing dashboards and nested Browser Mod pop-ups on desktop, tablet and phone
-- [ ] Individual and reviewed batch conversion, compare original values and units, including energy counters, negative readings, time buckets, DST and browser vs HA time zone
-- [ ] Missing history, unavailable states, Recorder timeout and reconnection
-- [ ] Confirm backup export, guarded restore, read-only YAML dashboard behavior, permission boundaries
-- [ ] Verify tooltip colors, zoom, labels, light and dark themes, keyboard and reduced motion
-- [ ] Performance comparison using Studio diagnostic export; do not infer savings from test results alone
+- [x] Owner approval after live RC.28 use and successful migration on one HA installation.
+- [x] RC.28 automated tests (137 passed), build, dependency licensing check, mock HA Chromium smoke and ZIP checks: [run 47896738772](https://github.com/OnlyRobin/PalaCharts/actions/runs/47896738772).
+- [x] Exact v1.0.0 workflow completed successfully: [run 47904061861](https://github.com/OnlyRobin/PalaCharts/actions/runs/47904061861).
+- [x] Stable tag published, non-draft/non-prerelease; card, integration and Studio archives and notices available; stable Marketplace snapshot published to main.
 
-## Publication
-- [ ] Prepare a versioned stable source commit only after the above.
-- [ ] Build/test the exact stable commit; publish a new stable semantic-version tag and assets explicitly, never mutate an existing RC tag.
-- [ ] Publish the verified stable integration discovery snapshot to main, with the same stable version and README.
-- [ ] Test Marketplace stable installation and RC opt-in separately. RC workflow must never overwrite main after the first stable release; RC packages remain available as prerelease tags.
-- [ ] Keep all features free and open source. State known limitations honestly.
+## Remaining verification (not claimed complete)
 
-No automatic stable release exists. The prerelease workflow only publishes version strings matching x.y.z-rc.N. The discovery snapshot checks for a published stable release and skips RC updates once one exists.
+- [ ] Independent clean installation, upgrades, rollback and resource registration across HA installations.
+- [ ] Wider desktop, phone, tablet, nested popup and accessibility checks.
+- [ ] Exact energy/time-bucket/DST parity, missing history and Recorder outages.
+- [ ] Independent permission boundaries and backup restoration tests.
+- [ ] Long-term performance profiling and broader compatibility coverage.
+
+Mock tests and one live installation do not establish universal data equivalence or bug-free operation.
+
+## Future release policy
+
+Development and RC on rc; approved stable source on stable; verified Marketplace snapshot on main. Publish unique version tags only after successful checks and explicit owner approval for stable. Keep current README and documentation aligned across branches; do not overwrite stable assets for an existing tag. Document known limitations. Never add an ApexCharts.js runtime or execute arbitrary legacy JavaScript.
+
+**Always create a full HA backup before install, update or migration.**

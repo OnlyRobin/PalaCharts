@@ -1,4 +1,6 @@
-# Installation & troubleshooting
+# Installation & updates / Installatie en updates
+
+[← Documentation](README.md) · [Troubleshooting](troubleshooting.md)
 
 > [!CAUTION]
 > 🔴 **ALTIJD EERST EEN VOLLEDIGE HOME ASSISTANT-BACK-UP MAKEN!**
@@ -7,87 +9,67 @@
 > 🔴 **ALWAYS MAKE A FULL HOME ASSISTANT BACKUP FIRST!**
 > Create and download a full backup before installing, updating, migrating or editing dashboards. Verify that it can be restored. A Studio recovery file is not a substitute for a full Home Assistant backup.
 
-## Nederlands — installeren via Marketplace
+## Requirements / Vereisten
 
-<!-- ha-marketplace:exclude-start -->
-[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=OnlyRobin&repository=PalaCharts&category=integration)
-<!-- ha-marketplace:exclude-end -->
+- Home Assistant **2026.11.0 or later** (Marketplace integration target).
+- A Home Assistant administrator account for Studio and dashboard management.
+- Recorder/history enabled for historical data; long-term statistics must exist for the selected sensor and statistic.
+- Browser Mod is optional and separate; only needed for examples that use its pop-up actions.
 
-1. **Maak en download ALTIJD eerst een volledige Home Assistant-back-up.** Ga naar **Instellingen → Marketplace**.
-2. Open het menu met drie puntjes → aangepaste repositories. Voeg `https://github.com/OnlyRobin/PalaCharts` toe als **Integratie**, niet als Dashboard. Dit is een aangepaste repository, geen officiële catalogusvermelding.
-3. Kies **PalaCharts Studio**. Gebruik indien nodig **Andere versie installeren** en selecteer de nieuwste gepubliceerde stabiele versie. Voor stabiele updates laat je de Pre-release-optie uit. Zet deze alleen aan als je bewust testversies wilt ontvangen.
-4. Installeer en herstart Home Assistant als daarom wordt gevraagd. Voeg via **Instellingen → Apparaten & diensten → Integratie toevoegen** PalaCharts Studio toe als die nog niet bestaat. Een bestaande configuratie-entry blijft behouden.
-5. Vernieuw de browser. Open **PalaCharts** in de zijbalk of de integratie-instellingen. De integratie bevat de kaart, het beheerpanel en alle iconen. Bij UI-beheerde dashboardresources wordt de kaartmodule automatisch geregistreerd.
+PalaCharts is a custom Marketplace repository, not an official catalog listing. Install one integration: the card and Studio are bundled. Do not install the same card separately unless intentionally using the standalone route.
 
-### Bestaande Dashboard-installatie overstappen
+## Nederlands — Marketplace
 
-Marketplace onderscheidt repositorycategorieën. Als PalaCharts al als Dashboard is toegevoegd, maak eerst een back-up en noteer de bestaande resource-URL. Verwijder de oude Dashboard-vermelding/installatie uitsluitend wanneer je klaar bent om de integratie te installeren, voeg dezelfde repository opnieuw toe als Integratie en herstart. Laat de ApexCharts-installatie ongemoeid totdat alle conversies zijn getest. Controleer in **Instellingen → Dashboards → Resources** dat alleen de nieuwe PalaCharts-module actief is; verwijder een achtergebleven oude PalaCharts-resource pas als de nieuwe aanwezig is. Bestaande kaarten met `type: custom:palacharts-card` blijven hetzelfde type gebruiken. De oude kaart kan tijdelijk niet laden tijdens de overstap. De integratie wijzigt geen bestaande dashboardkaarten automatisch.
+1. Maak en download een volledige HA-back-up.
+2. Open **Instellingen → Marketplace → Via link toevoegen**. Voeg `https://github.com/OnlyRobin/PalaCharts` toe als **Integratie**.
+3. Open PalaCharts Studio, kies de nieuwste gepubliceerde stabiele versie en installeer. Laat Pre-release uit voor stabiele updates.
+4. Herstart Home Assistant als daarom wordt gevraagd.
+5. Klik **Instellen** in Marketplace, of ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen → PalaCharts Studio**. Rond de configuratie af. Bestaat de integratie al, voeg deze dan niet dubbel toe.
+6. Vernieuw de browser (op desktop Ctrl+F5) en open **PalaCharts** in de zijbalk.
+7. Maak een testgrafiek. Controleer Studio- en converterversie bovenaan het scherm.
 
-### YAML-beheerde resources
+## English — Marketplace
 
-Voeg bij YAML-resourcebeheer zelf de module toe (voeg dit samen met bestaande configuratie):
+1. Create and download a full HA backup.
+2. Open **Settings → Marketplace → Add via link**. Add `https://github.com/OnlyRobin/PalaCharts` as an **Integration**.
+3. Install the latest published stable version of PalaCharts Studio. Leave Pre-release disabled for stable updates.
+4. Restart Home Assistant when requested.
+5. Select **Configure** in Marketplace, or use **Settings → Devices & services → Add integration → PalaCharts Studio**. Do not create a duplicate entry if already configured.
+6. Refresh your browser and open **PalaCharts** from the sidebar.
+7. Create a test chart and verify the Studio and converter versions shown in its header.
+
+## Existing Dashboard installation / Oude Dashboard-installatie
+
+Older RC installations could be registered as a Dashboard repository. Back up HA and record the old resource URL first. Remove the old PalaCharts Dashboard installation only when ready to install the integration. Re-add the repository as Integration and restart. In Dashboard Resources, verify the new module exists before removing the obsolete PalaCharts resource. Keep unrelated resources, including ApexCharts. Cards using `custom:palacharts-card` retain their type; they may temporarily fail to load during the switch. No existing charts are automatically converted.
+
+NL: verwijder uitsluitend de oude PalaCharts-resource nadat de nieuwe zichtbaar is. Laat ApexCharts staan tot alle grafieken gecontroleerd zijn.
+
+## Dashboard resource modes
+
+UI/storage-managed resources: integration setup registers its own module automatically and updates its versioned URL. It does not remove other resource entries.
+
+YAML-managed resources: merge the following into the existing Home Assistant configuration. Do not replace other resources.
 
 ```yaml
 lovelace:
   resource_mode: yaml
   resources:
-    - url: /palacharts_studio_static/palacharts-card.js
+    - url: /palacharts_studio_static/palacharts-card.js?v=1.0.0
       type: module
 ```
 
-Herstart of herlaad de resources. Verwijder geen andere modules. YAML-beheerde dashboards zijn in Studio exporteerbaar maar niet direct bewerkbaar.
+Update the version query when installing a newer version and reload/restart as appropriate. YAML-managed dashboards are export-only in Studio; edit their source files manually.
 
-## Studio gebruiken
+## Manual installation / Handmatig
 
-- **Overzicht:** scan dashboards, gewone kaarten, geneste kaarten en Browser Mod-pop-ups. Filter op dashboard, kaarttype of sensor. De tellers zijn aanklikbaar; twaalf grafieken per pagina.
-- **Grafiek maken:** selecteer een bestaande bewerkbare dashboardsectie, voeg sensoren toe, kies het grafiektype en bekijk het live voorbeeld.
-- **Customizer:** eenvoudige en geavanceerde modus, kleuren, layout, meerdere Y-assen, kleurgrenzen, referentielijnen, zoom en presets (lokaal per browser/gebruiker).
-- **Opslaan:** alleen UI-beheerde dashboards. Studio vergelijkt de opgeslagen dashboardconfiguratie met de eerder gescande versie en vraagt bevestiging. Exporteer eerst een dashboardback-up.
+**Integration:** download `palacharts-integration.zip` from the exact published release. Extract its contents into `/config/custom_components/palacharts/` (the manifest must be directly in that directory). Preserve bundled assets and notices. Restart HA and configure the integration as above.
 
-## ApexCharts migreren
+**Standalone card:** download `palacharts-card.js` and `THIRD_PARTY_NOTICES.txt` from the same release. Place the JS under `/config/www/`, retain the notices, and add `/local/palacharts-card.js?v=1.0.0` as a JavaScript module in Dashboard Resources. This provides the card only, not central Studio. Do not load this alongside the bundled integration card.
 
-1. Klik op de ApexCharts-teller en kies **Converteren**.
-2. Studio maakt een concept met ondersteunde sensoren, kleuren, aggregatie, assen, grafiekperiode en stijl. Controleer live voorbeeld, eenheden en waarden.
-3. Open de conversiedetails. Gewone opmaakverschillen zoals plotOptions blokkeren de conversie niet meer; ondersteunde kleurgrenzen, koptekstkleuren, opacity en gradients worden meegenomen. Niet alle ApexCharts-opties hebben een equivalent.
-4. Exporteer de originele ApexCharts-configuratie en een dashboardback-up. Pas de grafiek desgewenst aan.
-5. Klik **Converteren & opslaan**. Alleen die kaart wordt op dezelfde plek vervangen, ook in geneste pop-ups. Bij YAML-dashboards exporteer je het concept voor handmatige verwerking.
+## Updating / Bijwerken
 
-Onbekende gegevensfuncties zoals willekeurige JavaScript-transforms, data generators, templates en niet-ondersteunde aggregaties kunnen niet betrouwbaar worden geconverteerd. Studio blokkeert dan opslaan; de oorspronkelijke kaart blijft staan. Gecontroleerde bulkconversie is beschikbaar per UI-beheerd dashboard; dynamische templates vereisen individuele controle. Maak altijd eerst een volledige Home Assistant-back-up. Test energie-totalen en historische gegevens extra zorgvuldig; visuele gelijkenis garandeert geen gelijke berekening.
+Back up first. Install the new version through Marketplace, restart HA and refresh all clients if necessary. Check the version and test a chart before migrating more dashboards. Enable Pre-release only if you deliberately want an RC. Do not downgrade blindly: review configuration compatibility and keep the original backups.
 
-## English — Marketplace installation
+If uninstalling, first export and remove or replace dependent cards, back up HA, then remove the integration and its dedicated resource if still present. Unloading Studio does not automatically remove the chart resource. Do not delete Recorder data.
 
-Home Assistant 2026.11+ includes Marketplace. Add `OnlyRobin/PalaCharts` as a custom **Integration** repository, make and download a full Home Assistant backup first, then select the latest published stable version (install another version if necessary), install, restart if requested, and add PalaCharts Studio in Devices & services if not already configured. Open its sidebar panel. Leave the Pre-release option off for stable updates; enable it only if you deliberately want to test release candidates. The integration ships the chart and registers the module for storage-mode resources. YAML resource mode requires the module URL shown above. If you already installed the old Dashboard listing, back up first, remove the old listing, re-add as Integration, and ensure only the new PalaCharts resource is loaded. Existing card configurations retain their type. Keep ApexCharts installed until migration is validated.
-
-## Example card
-
-```yaml
-type: custom:palacharts-card
-header:
-  show: true
-  title: Temperature
-  show_states: true
-graph_span: 24h
-series:
-  - entity: sensor.temperature
-    type: area
-    curve: smooth
-```
-
-## Manual installation / troubleshooting
-
-- [Stable and test releases](https://github.com/OnlyRobin/PalaCharts/releases): `palacharts-integration.zip` is the Marketplace package (files at archive root). `palacharts-studio.zip` is the manual package (extract into the HA configuration directory; contains custom_components/palacharts). The standalone JS asset is retained for existing/manual installations; do not load both versions.
-- No icon? Restart Home Assistant and reload the browser; the archive includes local branding.
-- Custom element not found? Check the resource URL, restart, reload browser and remove duplicate old PalaCharts resources only after verifying the new module. For YAML resources add it manually.
-- Conversion blocked? Read the report, export the original and request support with a redacted sample. Never post credentials or tokens.
-- History timeout? Check Home Assistant Recorder availability and reduce the requested history period; no missing data is invented.
-- [Issues](https://github.com/OnlyRobin/PalaCharts/issues) · [Development branch](https://github.com/OnlyRobin/PalaCharts/tree/rc) · [Marketplace help](https://www.home-assistant.io/integrations/marketplace/).
-
-## Branches and testing
-
-`rc` contains development source and tests; `stable` contains the stable source; `main` is the verified Marketplace discovery snapshot. RCs remain separate prereleases, not stable releases. CI tests the JavaScript, licences, integration syntax and archive contents. Actual installation, dashboard rendering and conversion on a live Home Assistant instance must be verified separately. Marketplace custom repository installation is not official catalog inclusion.
-
-## Developer reference
-
-See [configuration reference and release history](configuration-history.md) for advanced options and historical development details. The current installation instructions above supersede older release instructions.
-
-[Roadmap and stable release gates](roadmap.md).
+[Create your first chart →](studio.md)
